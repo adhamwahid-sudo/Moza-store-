@@ -118,6 +118,11 @@
     border-bottom:1px solid var(--hair);
   }
   .top-in{max-width:1160px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px}
+  @media(max-width:430px){
+    .top-cta{font-size:12px;padding:9px 12px;gap:6px}
+    .top-in{gap:8px;padding:10px 12px}
+    .theme-btn{width:36px;height:36px}
+  }
   .theme-btn{
     width:40px;height:40px;flex:0 0 auto;border-radius:50%;
     display:grid;place-items:center;color:var(--gold);
@@ -145,7 +150,7 @@
   }
   .brand-sub{font-size:11px;color:var(--muted);letter-spacing:.5px;margin-top:5px;font-weight:500}
   .top-cta{
-    margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px;
+    margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
     background:linear-gradient(180deg,var(--green-2),var(--green));
     color:#03210f;font-weight:700;font-size:13.5px;
     padding:10px 16px;border-radius:999px;
@@ -206,6 +211,14 @@
     backdrop-filter:saturate(140%) blur(14px);-webkit-backdrop-filter:saturate(140%) blur(14px);
     border-bottom:1px solid var(--hair);
   }
+  .search-row{max-width:1160px;margin:0 auto;padding:10px 16px 0}
+  .search-inp{
+    width:100%;min-height:40px;border-radius:999px;padding:9px 16px;
+    background:var(--soft);border:1px solid var(--line);color:var(--ink);
+    font:inherit;font-size:13.5px;outline:none;
+  }
+  .search-inp::placeholder{color:var(--muted)}
+  .search-inp:focus{border-color:var(--line-strong)}
   .filters-in{
     max-width:1160px;margin:0 auto;padding:10px 16px;
     display:flex;align-items:center;gap:8px;overflow-x:auto;
@@ -370,7 +383,13 @@
   </div>
 </header>
 
-<nav class="filters" id="filters" hidden aria-label="أقسام المتجر"></nav>
+<nav class="filters" id="filters" hidden aria-label="أقسام المتجر">
+  <div class="search-row">
+    <input class="search-inp" id="q" type="search" inputmode="search" autocomplete="off"
+           placeholder="دوّر على منتج…" aria-label="ابحث في المنتجات">
+  </div>
+  <div class="filters-in" id="chips"></div>
+</nav>
 
 <section class="hero">
   <div class="eyebrow">MOZA STORE</div>
@@ -430,13 +449,19 @@ const db  = getFirestore(app);
 let WA_NUMBER = WA_DEFAULT;
 let products = [];
 let ready = false;
+let searchTerm = "";
 
 const ICON_WA = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 1.9 3 4.6 4.1 2.3.9 2.8.8 3.3.7.5-.1 1.6-.6 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3Z"/><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>`;
 
-function waLink(name, price){
+const STORE_URL = "https://adhamwahid-sudo.github.io/Moza-store-/";
+
+function waLink(name, price, extra){
   const lines = ["أهلاً MOZA 👋"];
   lines.push(name ? `عايز أطلب: ${name}` : "عايز أستفسر عن منتج");
   if (price) lines.push(`السعر: ${price} جنيه`);
+  if (extra && extra.size) lines.push(`المقاس: ${extra.size}`);
+  if (extra && extra.color) lines.push(`اللون: ${extra.color}`);
+  lines.push("من متجر MOZA: " + STORE_URL);
   return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
@@ -449,6 +474,8 @@ function setLinks(){
 }
 
 const root = document.getElementById("sections");
+const chipsEl = document.getElementById("chips");
+const searchEl = document.getElementById("q");
 
 function emptyState(){
   const box = document.createElement("div");
@@ -519,6 +546,21 @@ function buildCard(p, i){
 }
 
 const BAG_ICON = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`;
+function noMatchState(){
+  const d = document.createElement("div");
+  d.className = "empty-state";
+  d.innerHTML = '<div class="ic">' + BAG_ICON + '</div>' +
+    '<h3>مفيش منتج بالاسم ده</h3>' +
+    '<p>جرّب كلمة تانية، أو شوف كل المنتجات.</p>' +
+    '<div class="empty-actions"><button class="cta cta-solid" id="clearQ" type="button">شوف كل المنتجات</button></div>';
+  const b = d.querySelector("#clearQ");
+  if (b) b.addEventListener("click", () => {
+    searchTerm = ""; if (searchEl) searchEl.value = "";
+    selected = "all"; renderFilters(); render();
+  });
+  return d;
+}
+
 const WA_LINK_GENERAL = () => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("أهلاً MOZA 👋 عايز أستفسر عن المنتجات")}`;
 
 function emptySection(){
@@ -550,10 +592,10 @@ function renderFilters(){
     SECTIONS.map(s => ({ id: s.id, title: s.title, n: products.filter(p => p.category === s.id).length }))
   );
   filtersEl.hidden = false;
-  filtersEl.innerHTML = `<div class="filters-in">` + chips.map(c => (
+  chipsEl.innerHTML = chips.map(c => (
     `<button class="chip ${c.id === selected ? "on" : ""}" type="button" data-id="${esc(c.id)}">` +
     `${esc(c.title)}<span class="n">${c.n}</span></button>`
-  )).join("") + `</div>`;
+  )).join("");
 }
 
 filtersEl.addEventListener("click", e => {
@@ -574,9 +616,11 @@ function render(){
     return;
   }
 
-  const list = selected === "all" ? products : products.filter(p => p.category === selected);
+  const q = searchTerm.trim().toLowerCase();
+  let list = selected === "all" ? products : products.filter(p => p.category === selected);
+  if (q) list = list.filter(p => ((p.name || "") + " " + (p.category || "")).toLowerCase().includes(q));
   if (!list.length){
-    root.appendChild(emptySection());
+    root.appendChild(q ? noMatchState() : emptySection());
     return;
   }
 
@@ -616,6 +660,13 @@ onSnapshot(query(collection(db, "products"), orderBy("createdAt", "asc")), snap 
   filtersEl.hidden = true;
   console.error(err);
 });
+
+if (searchEl){
+  searchEl.addEventListener("input", () => { searchTerm = searchEl.value || ""; render(); });
+  searchEl.addEventListener("keydown", e => {
+    if (e.key === "Escape"){ searchEl.value = ""; searchTerm = ""; render(); }
+  });
+}
 
 setLinks();
 
