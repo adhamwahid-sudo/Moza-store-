@@ -458,7 +458,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail }
   from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
+import { getFirestore, collection, doc, getDoc, getDocFromServer, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
   onSnapshot, query, orderBy, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
@@ -483,6 +483,9 @@ const db   = getFirestore(app);
 
 const $ = id => document.getElementById(id);
 const toastEl = $("toast");
+toastEl.setAttribute("role", "status");
+toastEl.setAttribute("aria-live", "polite");
+document.querySelectorAll(".err").forEach(el => { el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); });
 let toastTimer;
 function toast(m){ toastEl.textContent = m; toastEl.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>toastEl.classList.remove("show"), 2600); }
@@ -628,10 +631,14 @@ onAuthStateChanged(auth, async user => {
 
 async function loadRole(){
   if (me.email.toLowerCase() === OWNER_EMAIL.toLowerCase()) return "owner";
-  try {
-    const snap = await getDoc(doc(db, "users", me.uid));
-    if (snap.exists() && snap.data().role === "admin") return "admin";
-  } catch (e) { console.error(e); }
+  const ref = doc(db, "users", me.uid);
+  for (let i = 0; i < 2; i++){
+    try {
+      const snap = i === 0 ? await getDoc(ref) : await getDocFromServer(ref);
+      if (snap.exists() && snap.data().role === "admin") return "admin";
+      if (i === 1) return null;
+    } catch (e) { console.error(e); }
+  }
   return null;
 }
 
@@ -780,6 +787,8 @@ $("saveBtn").addEventListener("click", async () => {
   if (!photoData){ err("prodErr", "اختار صورة للمنتج"); return; }
   if (!category){ err("prodErr", "ضيف قسم الأول من إعدادات المتجر"); return; }
   if (!myRole){ err("prodErr", "الحساب ده مش عليه صلاحية"); return; }
+  const dup = products.some(p => p.id !== editingId && (p.name || "").trim() === name);
+  if (dup){ err("prodErr", "فيه منتج بنفس الاسم — عدّله بدل ما تضيفه تاني"); return; }
 
   $("saveBtn").disabled = true;
   err("prodErr", "");
@@ -857,14 +866,22 @@ function renderSectionsList(){
     del.className = "icobtn"; del.type = "button"; del.textContent = "🗑";
     del.setAttribute("aria-label", "مسح القسم");
     save.addEventListener("click", async () => {
+      if (save.disabled) return;
       const t = inp.value.trim();
       if (!t){ toast("اكتب اسم القسم"); return; }
-      await saveSections(SECTIONS.map(x => x.id === sec.id ? { id: x.id, title: t } : x));
-      toast("اسم القسم اتعدل");
+      if (SECTIONS.some(x => x.id !== sec.id && x.title === t)){ toast("فيه قسم بالاسم ده بالفعل"); return; }
+      save.disabled = true;
+      const ok = await saveSections(SECTIONS.map(x => x.id === sec.id ? { id: x.id, title: t } : x));
+      save.disabled = false;
+      if (ok) toast("اسم القسم اتعدل");
     });
     del.addEventListener("click", async () => {
-      await saveSections(SECTIONS.filter(x => x.id !== sec.id));
-      toast("القسم اتشال — منتجاته هتظهر في «الكل»");
+      if (del.disabled) return;
+      if (!confirm("تشيل قسم «" + sec.title + "»؟ منتجاته هتظهر في «الكل».")) return;
+      del.disabled = true;
+      const ok = await saveSections(SECTIONS.filter(x => x.id !== sec.id));
+      del.disabled = false;
+      if (ok) toast("القسم اتشال — منتجاته هتظهر في «الكل»");
     });
     row.appendChild(inp); row.appendChild(save); row.appendChild(del);
     box.appendChild(row);
@@ -874,9 +891,11 @@ function renderSectionsList(){
 async function saveSections(list){
   try {
     await setDoc(doc(db, "settings", "store"), { sections: list, updatedAt: serverTimestamp() }, { merge: true });
+    return true;
   } catch (e) {
     console.error(e);
-    toast("مش قادر أحفظ الأقسام");
+    toast("مش قادر أحفظ الأقسام — جرب تاني");
+    return false;
   }
 }
 
@@ -888,22 +907,25 @@ $("secAdd").addEventListener("click", async () => {
   err("secErr", "");
   const id = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   $("secAdd").disabled = true;
-  await saveSections(SECTIONS.concat([{ id, title: t }]));
+  const ok = await saveSections(SECTIONS.concat([{ id, title: t }]));
   $("secAdd").disabled = false;
-  $("secName").value = "";
-  toast("القسم اتضاف");
+  if (ok){ $("secName").value = ""; toast("القسم اتضاف"); }
 });
 
 $("waSave").addEventListener("click", async () => {
+  if ($("waSave").disabled) return;
   const raw = $("wa").value.replace(/[^0-9]/g, "");
   if (raw.length < 10){ err("waErr", "الرقم لازم يكون بالصيغة الدولية بدون + — مثال 201276840850"); return; }
   err("waErr", "");
+  $("waSave").disabled = true;
   try {
     await setDoc(doc(db, "settings", "store"), { waNumber: raw, updatedAt: serverTimestamp() }, { merge: true });
     toast("الرقم اتحفظ");
   } catch (e) {
     console.error(e);
     err("waErr", "مش قادر أحفظ الرقم");
+  } finally {
+    $("waSave").disabled = false;
   }
 });
 
