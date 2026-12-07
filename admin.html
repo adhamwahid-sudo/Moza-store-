@@ -445,7 +445,11 @@
 
     <div class="box">
       <h2>الأكواد</h2>
-      <p class="hint">حالة كل كود: متاح / اتستخدم / انتهى.</p>
+      <p class="hint">حالة كل كود: متاح / اتستخدم / انتهى. الأكواد المتاحة بس هي اللي تنفع لدعوة أدمن جديد.</p>
+      <div id="inviteTools" style="display:none;margin-bottom:10px">
+        <button class="btn ghost small" id="clearUsedInvites" type="button">مسح الأكواد المستخدمة</button>
+        <div class="err" id="inviteBulkErr"></div>
+      </div>
       <div class="list" id="inviteList"></div>
     </div>
 
@@ -1064,6 +1068,39 @@ $("copyInvite").addEventListener("click", async () => {
   catch (e) { toast("الكود: " + code); }
 });
 
+$("clearUsedInvites").addEventListener("click", async () => {
+  const btn = $("clearUsedInvites");
+  if (btn.disabled) return;
+  err("inviteBulkErr", "");
+  btn.disabled = true;
+  try {
+    const snap = await getDocs(collection(db, "invites"));
+    const now = Date.now();
+    const dead = snap.docs.filter(d => {
+      const v = d.data() || {};
+      if (v.redeemedBy) return true;
+      const e = v.expiresAt && v.expiresAt.toDate ? v.expiresAt.toDate() : null;
+      return !!(e && e.getTime() < now);
+    });
+    /* الأكواد المتاحة مش بتتمسح من هنا — بتتلغي فردي بس */
+    if (!dead.length){ toast("مفيش أكواد مستخدمة تتمسح"); return; }
+    if (!confirm("تمسح " + dead.length + " كود مستخدم/منتهي؟ الأكواد المتاحة مش هتتأثر.")) return;
+    let done = 0;
+    for (const d of dead){
+      try { await deleteDoc(doc(db, "invites", d.id)); done++; }
+      catch (e) { console.error(e); }
+    }
+    toast(done ? "اتمسح " + done + " كود" : "مش قادر أمسح الأكواد — جرب تاني");
+    if (done < dead.length) err("inviteBulkErr", "فيه " + (dead.length - done) + " كود مش اتمسح — جرب تاني");
+    loadInvites();
+  } catch (e) {
+    console.error(e);
+    err("inviteBulkErr", "مش قادر أقرأ الأكواد دلوقتي — جرب تاني");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 async function loadInvites(){
   const box = $("inviteList");
   box.innerHTML = '<div class="empty">جاري التحميل…</div>';
@@ -1072,6 +1109,17 @@ async function loadInvites(){
     const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }))
       .sort((a, b) => (b.createdAt && b.createdAt.seconds || 0) - (a.createdAt && a.createdAt.seconds || 0));
     box.innerHTML = "";
+    const now = Date.now();
+    const isDead = inv => {
+      if (inv.redeemedBy) return true;
+      const e = inv.expiresAt && inv.expiresAt.toDate ? inv.expiresAt.toDate() : null;
+      return !!(e && e.getTime() < now);
+    };
+    const clearBtn = $("clearUsedInvites");
+    const tools = $("inviteTools");
+    const deadCount = rows.filter(isDead).length;
+    if (tools) tools.style.display = deadCount ? "" : "none";
+    if (clearBtn) clearBtn.textContent = deadCount ? "مسح الأكواد المستخدمة (" + deadCount + ")" : "مسح الأكواد المستخدمة";
     if (!rows.length){ box.innerHTML = '<div class="empty">مفيش أكواد لسه</div>'; return; }
     rows.forEach(inv => {
       const exp = inv.expiresAt && inv.expiresAt.toDate ? inv.expiresAt.toDate() : null;
@@ -1093,16 +1141,21 @@ async function loadInvites(){
       meta.appendChild(n); meta.appendChild(s);
       row.appendChild(meta);
 
-      if (!inv.redeemedBy){
-        const del = document.createElement("button");
-        del.className = "icobtn del"; del.title = "الغي الكود"; del.textContent = "🗑";
-        del.addEventListener("click", async () => {
-          if (!confirm("تلغي الكود " + inv.id + "؟")) return;
-          try { await deleteDoc(doc(db, "invites", inv.id)); toast("الكود اتلغى"); loadInvites(); }
-          catch (e) { toast("مش قادر ألغي الكود"); console.error(e); }
-        });
-        row.appendChild(del);
-      }
+      const del = document.createElement("button");
+      del.className = "icobtn del"; del.textContent = "🗑";
+      del.setAttribute("aria-label", "مسح الكود " + inv.id);
+      del.title = inv.redeemedBy || dead ? "امسح الكود" : "الغي الكود";
+      del.addEventListener("click", async () => {
+        if (del.disabled) return;
+        const q = inv.redeemedBy || dead
+          ? "تمسح الكود " + inv.id + " من القائمة؟ (الكود خلص خلاص ومش هيتأثر أي حساب)"
+          : "تلغي الكود " + inv.id + "؟ مش هينفع حد يستخدمه بعد كده";
+        if (!confirm(q)) return;
+        del.disabled = true;
+        try { await deleteDoc(doc(db, "invites", inv.id)); toast("الكود اتمسح"); loadInvites(); }
+        catch (e) { del.disabled = false; toast("مش قادر أمسح الكود — جرب تاني"); console.error(e); }
+      });
+      row.appendChild(del);
       box.appendChild(row);
     });
   } catch (e) {
