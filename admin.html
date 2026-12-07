@@ -161,6 +161,97 @@
     font-size:14px;padding:11px 12px;border-radius:999px;box-shadow:0 8px 22px rgba(37,211,102,.20)}
   .pv-side .order svg{width:16px;height:16px;flex:0 0 auto}
 </style>
+<style>
+  /* ================= design pass (matches the public store) ================= */
+  :root{
+    --bg:#080b10;--surface:#101822;--surface-2:#141e2a;
+    --line:rgba(216,180,92,.16);--line-strong:rgba(216,180,92,.42);--hair:rgba(255,255,255,.07);
+    --gold:#d8b45c;--gold-hi:#f4dda0;--ink:#f2f5f8;--muted:#9aa8b6;
+    --green:#22c55e;--green-2:#34e37a;
+  }
+  body{
+    background:
+      radial-gradient(1200px 620px at 50% -12%, rgba(216,180,92,.12), transparent 62%),
+      radial-gradient(760px 480px at 88% 108%, rgba(216,180,92,.05), transparent 62%),
+      linear-gradient(180deg,#080b10,#0a1017 45%,#080b10);
+    background-attachment:fixed;
+    line-height:1.75;
+  }
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
+
+  .top{background:rgba(8,11,16,.78);backdrop-filter:saturate(140%) blur(16px);
+    -webkit-backdrop-filter:saturate(140%) blur(16px);border-bottom:1px solid var(--hair)}
+  .top-in{max-width:960px;padding:12px 18px;gap:11px}
+  .mono{width:40px;height:40px;font-size:17px;border:1px solid var(--line-strong);
+    background:radial-gradient(circle at 30% 25%, rgba(216,180,92,.18), transparent 70%);
+    box-shadow:0 0 0 4px rgba(216,180,92,.05), inset 0 0 12px rgba(216,180,92,.12)}
+  .brand-name{font-size:20px;letter-spacing:.34em}
+  .badge{border-color:var(--line-strong);color:var(--gold-hi);background:rgba(216,180,92,.1)}
+  .out{border-color:var(--hair);background:rgba(255,255,255,.02);transition:color .2s,border-color .2s}
+  .out:hover{color:var(--gold);border-color:var(--line-strong)}
+
+  main{max-width:960px;padding:22px 18px 70px}
+
+  /* segmented tabs */
+  .tabs{display:inline-flex;gap:4px;padding:5px;margin:4px 0 20px;
+    background:rgba(255,255,255,.03);border:1px solid var(--hair);border-radius:999px;flex-wrap:wrap}
+  .tab{border:0;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:700;color:var(--muted);
+    transition:background .2s,color .2s}
+  .tab:hover{color:var(--ink)}
+  .tab.on{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#231a06;font-weight:800}
+
+  .box{background:linear-gradient(180deg,var(--surface-2),var(--surface));
+    border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:20px;
+    box-shadow:0 18px 44px rgba(0,0,0,.35)}
+  .box h2{font-size:17px;font-weight:800;line-height:1.4;margin-bottom:6px}
+  .box p.hint{font-size:12.5px;color:var(--muted);line-height:1.85}
+
+  .inp{border-radius:12px;border:1px solid rgba(255,255,255,.11);background:#0b121a;
+    padding:12px 13px;font-size:14.5px;transition:border-color .2s, box-shadow .2s}
+  .inp:focus{border-color:var(--line-strong);box-shadow:0 0 0 3px rgba(216,180,92,.12)}
+  label.lbl{font-size:12px;font-weight:600;color:var(--muted);margin:14px 0 7px}
+
+  .btn{background:linear-gradient(180deg,var(--green-2),var(--green));color:#03210f;font-weight:700;
+    font-size:14.5px;padding:13px 16px;box-shadow:0 10px 26px rgba(34,197,94,.18);
+    transition:transform .2s, box-shadow .2s, filter .2s}
+  .btn:hover{filter:brightness(1.04);box-shadow:0 14px 32px rgba(34,197,94,.28);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.99)}
+  .btn.ghost{border:1px solid var(--line-strong);color:var(--gold);background:rgba(216,180,92,.04)}
+  .btn.ghost:hover{background:rgba(216,180,92,.1);color:var(--gold-hi);box-shadow:none;transform:none}
+
+  .picker{border-radius:16px;border:1.5px dashed var(--line-strong);
+    background:radial-gradient(120% 90% at 50% 8%, #1b2634 0%, #121a24 58%, #0b1119 100%);
+    transition:border-color .2s}
+  .picker:hover{border-color:rgba(216,180,92,.6)}
+
+  .item{background:#0c131b;border:1px solid var(--hair);border-radius:16px;padding:10px;
+    transition:border-color .2s, background .2s}
+  .item:hover{border-color:var(--line);background:#0e1620}
+  .thumb{border-radius:11px}
+  .icobtn{border-color:var(--hair);transition:color .2s,border-color .2s,background .2s}
+  .icobtn:hover{background:rgba(255,255,255,.04)}
+
+  .login-wrap{margin-top:12vh}
+  .login-card{border-radius:24px;border:1px solid var(--line);
+    background:linear-gradient(180deg,var(--surface-2),var(--surface));
+    padding:30px 24px;box-shadow:0 26px 60px rgba(0,0,0,.5)}
+  .login-mark{background:linear-gradient(180deg,#fdf3d6,var(--gold-hi) 40%,#b9933f);
+    -webkit-background-clip:text;background-clip:text;color:transparent;font-size:34px}
+
+  /* preview card — identical to the public product card */
+  .pv-side{border-radius:20px;border:1px dashed var(--line-strong);
+    background:radial-gradient(600px 260px at 50% 0%, rgba(216,180,92,.07), transparent 70%)}
+  .pv-side .card{border-radius:22px;padding:12px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+  .pv-side .frame{aspect-ratio:4/5;border-radius:14px;border:1px solid rgba(216,180,92,.14)}
+  .pv-side .name{font-size:16.5px;font-weight:700;margin-top:15px}
+  .pv-side .price-row{display:flex;align-items:baseline;justify-content:space-between;
+    margin:14px 2px 15px;padding-top:13px;border-top:1px solid var(--hair)}
+  .pv-side .price{font-size:21px;font-weight:800;color:var(--gold-hi)}
+  .pv-side .order{font-size:14.5px;padding:13px 14px;box-shadow:0 10px 26px rgba(34,197,94,.18)}
+
+  .codebox{border-radius:16px;background:#0b121a;border:1px dashed var(--line-strong);color:var(--gold-hi)}
+  @media(prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
 </head>
 <body>
 

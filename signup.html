@@ -19,33 +19,40 @@
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    background:radial-gradient(900px 500px at 50% -120px, rgba(217,180,90,.10), transparent 70%), var(--bg);
+    background:
+      radial-gradient(1200px 620px at 50% -12%, rgba(216,180,92,.12), transparent 62%),
+      linear-gradient(180deg,#080b10,#0a1017 45%,#080b10);
     color:var(--ink);
     font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
-    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;line-height:1.7;overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;line-height:1.75;overflow-x:hidden;
   }
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
   a{color:inherit;text-decoration:none}
   button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   input{font:inherit}
   h2{font-family:"Tajawal","IBM Plex Sans Arabic",sans-serif}
 
-  .wrap{max-width:400px;margin:8vh auto 0;padding:0 18px 40px}
+  .wrap{max-width:400px;margin:9vh auto 0;padding:0 18px 40px}
   .card{background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);
-    border-radius:var(--radius);padding:24px 20px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
-  .mark{text-align:center;font-family:Georgia,serif;font-size:30px;letter-spacing:.28em;color:var(--gold-hi);margin-bottom:4px}
+    border-radius:24px;padding:30px 24px;box-shadow:0 26px 60px rgba(0,0,0,.5)}
+  .mark{text-align:center;font-family:Georgia,serif;font-size:34px;letter-spacing:.28em;
+    background:linear-gradient(180deg,#fdf3d6,var(--gold-hi) 40%,#b9933f);
+    -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
   .sub{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:18px;font-weight:500}
 
   label.lbl{display:block;font-size:12px;font-weight:500;color:var(--muted);margin:12px 0 6px}
-  .inp{width:100%;background:#0d141b;border:1px solid rgba(255,255,255,.12);border-radius:10px;
-    color:var(--ink);padding:11px 12px;font-size:14.5px;outline:none}
-  .inp:focus{border-color:rgba(217,180,90,.55);box-shadow:0 0 0 3px rgba(217,180,90,.10)}
+  .inp{width:100%;background:#0b121a;border:1px solid rgba(255,255,255,.11);border-radius:12px;
+    color:var(--ink);padding:12px 13px;font-size:14.5px;outline:none;
+    transition:border-color .2s, box-shadow .2s}
+  .inp:focus{border-color:var(--line-strong);box-shadow:0 0 0 3px rgba(216,180,92,.12)}
   .inp::placeholder{color:#66727f}
   .inp.code{direction:ltr;text-align:center;letter-spacing:.32em;font-weight:700;font-size:17px;text-transform:uppercase}
 
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    background:linear-gradient(180deg,#2fe374,var(--green));color:#03230f;font-weight:700;
-    font-size:14.5px;padding:12px 16px;border-radius:999px;width:100%;margin-top:16px;
-    box-shadow:0 8px 22px rgba(37,211,102,.18)}
+    background:linear-gradient(180deg,#34e37a,var(--green));color:#03210f;font-weight:700;
+    font-size:14.5px;padding:13px 16px;border-radius:999px;width:100%;margin-top:18px;
+    box-shadow:0 10px 26px rgba(34,197,94,.18);transition:transform .2s, box-shadow .2s}
+  .btn:hover{box-shadow:0 14px 32px rgba(34,197,94,.28);transform:translateY(-1px)}
   .btn[disabled]{opacity:.55;cursor:default}
   .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--gold);box-shadow:none}
 
