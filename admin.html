@@ -126,6 +126,29 @@
     opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;transform:translateY(6px);z-index:99}
   .toast.show{opacity:1;transform:translateY(0)}
   .empty{font-size:12.5px;color:var(--muted);text-align:center;padding:18px 8px}
+
+  /* ---------- معاينة المنتج زي ما الزائر هيشوفها ---------- */
+  .form-grid{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:760px){ .form-grid{grid-template-columns:1fr 300px;align-items:start} }
+  .pv-side{background:#0d141b;border:1px dashed rgba(217,180,90,.28);border-radius:14px;padding:12px}
+  .pv-label{font-size:11.5px;color:var(--gold);margin-bottom:10px;text-align:center;font-weight:800}
+  .pv-note{font-size:10.5px;color:var(--muted);text-align:center;margin:10px 0 0;line-height:1.7}
+  .pv-side .card{background:linear-gradient(180deg,#16202b,#121a23);border:1px solid var(--line);
+    border-radius:18px;padding:13px;display:flex;flex-direction:column}
+  .pv-side .frame{position:relative;width:100%;aspect-ratio:1/1;border-radius:13px;
+    background:radial-gradient(120% 90% at 50% 10%, #1b2532 0%, #121a23 60%, #0c1219 100%);
+    border:1px solid rgba(217,180,90,.18);display:grid;place-items:center;overflow:hidden}
+  .pv-side .frame .empty-mark{font-family:Georgia,"Times New Roman",serif;font-size:24px;
+    letter-spacing:.3em;color:rgba(217,180,90,.35)}
+  .pv-side .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .pv-side .name{margin:14px 0 0;font-size:15px;font-weight:800;color:#fff;line-height:1.45;text-align:right}
+  .pv-side .price-row{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:12px 0 13px}
+  .pv-side .price{font-size:21px;font-weight:900;color:#fff;line-height:1.2}
+  .pv-side .cur{font-size:12px;color:#c2a978;font-weight:700}
+  .pv-side .order{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;background:linear-gradient(180deg,#2fe374,var(--green));color:#03230f;font-weight:900;
+    font-size:13.5px;padding:11px 12px;border-radius:999px;box-shadow:0 8px 22px rgba(37,211,102,.20)}
+  .pv-side .order svg{width:16px;height:16px;flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -140,6 +163,7 @@
     <div class="who">
       <span class="badge" id="roleBadge">أدمن</span>
       <span class="mail" id="whoMail"></span>
+      <a class="out" id="viewSite" href="index.html" target="_blank" rel="noopener">شوف الموقع كزائر</a>
       <button class="out" id="logout">خروج</button>
     </div>
   </div>
@@ -177,6 +201,9 @@
       <h2 id="formTitle">إضافة منتج</h2>
       <p class="hint">الصورة والاسم والسعر والقسم — وبس.</p>
 
+      <div class="form-grid">
+      <div class="form-col">
+
       <label class="lbl">صورة المنتج</label>
       <div class="picker" id="picker">
         <span class="ph">
@@ -208,6 +235,14 @@
       <button class="btn" id="saveBtn">حفظ المنتج</button>
       <button class="btn ghost" id="cancelEdit" style="display:none">إلغاء التعديل</button>
       <div class="err" id="prodErr"></div>
+
+      </div>
+      <div class="pv-side">
+        <div class="pv-label">شكل المنتج عند الزائر</div>
+        <div id="pvCard"></div>
+        <p class="pv-note">ده بالظبط اللي هيشوفه الزائر على الموقع.</p>
+      </div>
+      </div>
     </div>
 
     <div class="box">
@@ -298,6 +333,49 @@ let products = [];
 let editingId = null;
 let photoData = "";
 let unsubProducts = null;
+
+/* أيقونة واتساب (نفس اللي على صفحة الموقع) */
+const ICON_WA = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 1.9 3 4.6 4.1 2.3.9 2.8.8 3.3.7.5-.1 1.6-.6 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3Z"/><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>`;
+
+/* ---------- معاينة المنتج زي ما الزائر هيشوفها ---------- */
+function renderPreview(){
+  const box = $("pvCard");
+  if (!box) return;
+  const name  = $("pname").value.trim();
+  const price = $("pprice").value.trim();
+
+  const frame = document.createElement("div");
+  frame.className = "frame";
+  if (photoData){
+    const im = document.createElement("img"); im.src = photoData; im.alt = "";
+    frame.appendChild(im);
+  } else {
+    const mk = document.createElement("span"); mk.className = "empty-mark"; mk.textContent = "MOZA";
+    frame.appendChild(mk);
+  }
+
+  const nm = document.createElement("div");
+  nm.className = "name";
+  nm.textContent = name || "منتج";
+
+  const pr = document.createElement("div");
+  pr.className = "price-row";
+  pr.innerHTML = '<span class="price"></span><span class="cur">جنيه</span>';
+  pr.querySelector(".price").textContent = price || "—";
+
+  const btn = document.createElement("a");
+  btn.className = "order";
+  btn.target = "_blank"; btn.rel = "noopener";
+  btn.href = "index.html";
+  btn.innerHTML = ICON_WA + " اطلب على واتساب";
+
+  const card = document.createElement("article");
+  card.className = "card";
+  card.appendChild(frame); card.appendChild(nm); card.appendChild(pr); card.appendChild(btn);
+
+  box.innerHTML = "";
+  box.appendChild(card);
+}
 
 /* ---------------- دخول ---------------- */
 $("loginBtn").addEventListener("click", async () => {
@@ -446,6 +524,8 @@ function renderProducts(){
 }
 
 $("picker").addEventListener("click", () => $("file").click());
+$("pname").addEventListener("input", renderPreview);
+$("pprice").addEventListener("input", renderPreview);
 $("file").addEventListener("change", () => {
   const f = $("file").files && $("file").files[0];
   if (f) compress(f);
@@ -487,6 +567,7 @@ function setPhoto(data){
   const pk = $("picker");
   if (photoData){ pk.classList.add("has"); pk.querySelector("img").src = photoData; }
   else { pk.classList.remove("has"); pk.querySelector("img").removeAttribute("src"); }
+  renderPreview();
 }
 
 function clearForm(){
@@ -636,6 +717,9 @@ async function createAuthUser(email, password){
   if (!r.ok) throw new Error((j.error && j.error.message) || "SIGNUP_FAILED");
   return j.localId;
 }
+
+/* أول رسم للمعاينة */
+renderPreview();
 </script>
 </body>
 </html>
