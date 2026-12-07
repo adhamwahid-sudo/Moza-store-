@@ -91,6 +91,16 @@
 
   html[data-theme="light"] .inp{background:#fffdf7;border-color:rgba(150,110,30,.28);color:#1a1712}
   html[data-theme="light"] .msg{color:#6b4c10}
+
+  /* ============ التسجيل بجوجل ============ */
+  .or-line{display:flex;align-items:center;gap:10px;margin:16px 0 4px;color:var(--muted);font-size:12px}
+  .or-line::before,.or-line::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+  .btn.google{background:#fff;color:#1a1712;border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 6px 18px rgba(0,0,0,.28);margin-top:12px}
+  .btn.google svg{width:18px;height:18px;flex:0 0 auto}
+  .btn.google:hover{background:#f6f6f6;transform:none;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+  html[data-theme="light"] .btn.google{background:#fff;color:#1a1712;border-color:rgba(30,20,5,.14);box-shadow:0 6px 16px rgba(80,60,20,.10)}
+  html[data-theme="light"] .btn.google:hover{background:#f6f6f6;box-shadow:0 6px 16px rgba(80,60,20,.10)}
 </style>
 </head>
 <body>
@@ -118,6 +128,11 @@
     <input class="inp" id="pass2" name="signup-pass2" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••••">
 
     <button class="btn" id="go">إنشاء الحساب</button>
+    <div class="or-line"><span>أو</span></div>
+    <button class="btn google" id="googleSignupBtn" type="button">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.1h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.6-10.3 6.6-17.2z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-2.9-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.5-2 15.5-5.6l-7.6-5.9c-2 1.4-4.7 2.4-7.9 2.4-6.4 0-11.7-3.7-13.6-8.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+      إنشاء الحساب بجوجل
+    </button>
     <div class="msg" id="msg"></div>
     <p class="hint">الكود من صاحب المتجر، وصالح لمرة واحدة بس.</p>
     <p class="hint"><a class="linkbtn" href="admin.html">عندك حساب؟ ادخل من هنا</a></p>
@@ -126,7 +141,7 @@
   <div class="card done" id="doneCard" style="display:none">
     <div class="mark">MOZA</div>
     <div class="big">حسابك جاهز ✅</div>
-    <p class="hint" style="margin-bottom:16px">تقدر تدخل دلوقتي بإيميلك والباسورد اللي اخترتهم، وتضيف منتجات المتجر.</p>
+    <p class="hint" id="doneHint" style="margin-bottom:16px">تقدر تدخل دلوقتي بإيميلك والباسورد اللي اخترتهم، وتضيف منتجات المتجر.</p>
     <a class="btn ghost" href="admin.html">افتح لوحة التحكم</a>
   </div>
 </div>
@@ -137,7 +152,8 @@
    الكود بيتحرق أول ما يتستخدم، والحساب بياخد صلاحية أدمن بس.
    ============================================================ */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signOut, deleteUser }
+import { getAuth, createUserWithEmailAndPassword, signOut, deleteUser,
+  GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo }
   from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore, doc, getDoc, updateDoc, setDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
@@ -246,6 +262,98 @@ $("go").addEventListener("click", async () => {
     $("doneCard").style.display = "";
   } finally {
     $("go").disabled = false;
+  }
+});
+
+/* ---------------- التسجيل بحساب جوجل (بنفس كود الدعوة) ---------------- */
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: "select_account" });
+
+$("googleSignupBtn").addEventListener("click", async () => {
+  const code = $("code").value.trim().toUpperCase();
+  say("");
+  if (!code){ say("اكتب كود الدعوة الأول — التسجيل بجوجل محتاج كود زي الإيميل"); $("code").focus(); return; }
+
+  const b = $("googleSignupBtn");
+  b.disabled = true;
+  try {
+    /* ١) الكود يتأكد قبل أي حساب — نفس خطوات مسار الإيميل */
+    const ref = doc(db, "invites", code);
+    let snap;
+    try { snap = await getDoc(ref); }
+    catch (e) { say("مش قادر أتأكد من الكود دلوقتي — جرب تاني"); return; }
+
+    if (!snap.exists()){ say("الكود ده مش موجود — اتأكد منه تاني"); return; }
+    const inv = snap.data();
+    if (inv.redeemedBy){ say("الكود ده اتستخدم قبل كده ومش صالح تاني"); return; }
+    const exp = inv.expiresAt && inv.expiresAt.toDate ? inv.expiresAt.toDate() : null;
+    if (exp && exp.getTime() < Date.now()){ say("الكود ده انتهت صلاحيته — اطلب كود جديد"); return; }
+
+    /* ٢) نافذة جوجل */
+    let result;
+    try { result = await signInWithPopup(auth, googleProvider); }
+    catch (e) {
+      const c = (e && e.code) || "";
+      if (c.includes("popup-closed-by-user") || c.includes("cancelled-popup-request"))
+        say("اتقفلت نافذة جوجل قبل ما تكمّل — اضغط الزرار وجرب تاني. الكود لسه مستخدمش.");
+      else if (c.includes("popup-blocked"))
+        say("المتصفح منع نافذة جوجل — اسمح بالنوافذ المنبثقة للموقع ده وجرب تاني. الكود لسه مستخدمش.");
+      else if (c.includes("account-exists-with-different-credential"))
+        say("الإيميل ده عليه حساب بالباسورد قبل كده — ادخل من لوحة التحكم بدل ما تعمل حساب جديد. الكود لسه مستخدمش.");
+      else if (c.includes("unauthorized-domain") || c.includes("operation-not-allowed"))
+        say("الدخول بجوجل مش متفعّل في إعدادات فايربيز — كلّم صاحب المتجر");
+      else say("مش قادر أسجّل بجوجل دلوقتي — جرب تاني. الكود لسه مستخدمش.");
+      return;
+    }
+
+    const info = getAdditionalUserInfo(result);
+    const user = result.user;
+
+    /* حساب موجود بالفعل: مفيش كتابة صلاحية ولا حرق كود — بنخرجه ونقول له يدخل */
+    if (!info || !info.isNewUser){
+      try { await signOut(auth); } catch (_) {}
+      say("الحساب ده موجود قبل كده — ادخل من لوحة التحكم. الكود لسه مستخدمش.");
+      return;
+    }
+
+    /* ٣) نحرق الكود */
+    try {
+      await updateDoc(ref, { redeemedBy: user.uid, redeemedAt: serverTimestamp() });
+    } catch (e) {
+      try { await deleteUser(user); } catch (_) {}
+      try { await signOut(auth); } catch (_) {}
+      say("الكود ده اتاخد من حد تاني في نفس اللحظة — اطلب كود جديد وجرب تاني");
+      return;
+    }
+
+    /* ٤) صلاحية أدمن — بعد الكود وبس */
+    const email = user.email || "";
+    try {
+      await setDoc(doc(db, "users", user.uid), {
+        email, role: "admin", inviteCode: code, createdAt: serverTimestamp()
+      });
+    } catch (e) {
+      try { await deleteUser(user); } catch (_) {}
+      try { await signOut(auth); } catch (_) {}
+      say("حصلت مشكلة والصلاحية مش اتسجلت — جرب تاني، ولو كررت نفس المشكلة كلّم صاحب المتجر");
+      return;
+    }
+
+    /* ٥) نتأكد إن الصلاحية اتكتبت */
+    try {
+      const check = await getDoc(doc(db, "users", user.uid));
+      if (!check.exists() || check.data().role !== "admin"){
+        say("الحساب اتعمل بس صلاحية الأدمن مش متسجلة — ابعت لصاحب المتجر الرسالة دي: الصلاحية مش اتسجلت");
+        return;
+      }
+    } catch (e) { console.error(e); }
+
+    $("formCard").style.display = "none";
+    $("doneCard").style.display = "";
+    const hint = $("doneHint");
+    if (hint) hint.textContent = "تقدر تدخل دلوقتي بزرار «الدخول بجوجل» في لوحة التحكم.";
+  } finally {
+    b.disabled = false;
   }
 });
 

@@ -336,6 +336,19 @@
   html[data-theme="light"] .norole-in{background:linear-gradient(180deg, rgba(205,165,70,.16), rgba(205,165,70,.07));border-color:rgba(150,110,30,.45)}
   html[data-theme="light"] .norole-in b{color:#7d5c12}
   html[data-theme="light"] .mono{background:radial-gradient(circle at 30% 25%, rgba(205,165,70,.22), transparent 70%)}
+
+  /* ================= الدخول بجوجل ================= */
+  .or-line{display:flex;align-items:center;gap:10px;margin:18px 0 12px;color:var(--muted);font-size:12px}
+  .or-line::before,.or-line::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+  .btn.google{background:#fff;color:#1a1712;border:1px solid rgba(255,255,255,.18);box-shadow:0 6px 18px rgba(0,0,0,.28);margin-top:0;gap:10px}
+  .btn.google svg{width:18px;height:18px;flex:0 0 auto}
+  .btn.google:hover{background:#f6f6f6}
+  html[data-theme="light"] .btn.google{background:#fff;color:#1a1712;border-color:rgba(30,20,5,.14);box-shadow:0 6px 16px rgba(80,60,20,.10)}
+  .acc-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:rgba(216,180,92,.08);border:1px solid rgba(216,180,92,.26);border-radius:16px;
+    padding:10px 14px;margin:0 0 14px;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .acc-bar .btn{flex:0 0 auto}
+  html[data-theme="light"] .acc-bar{background:rgba(205,165,70,.12);border-color:rgba(150,110,30,.32);color:#5f594f}
 </style>
 </head>
 <body>
@@ -372,6 +385,12 @@
     <input class="inp" id="pass" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••">
     <button class="btn" id="loginBtn">دخول</button>
     <div class="err" id="loginErr"></div>
+    <div class="or-line"><span>أو</span></div>
+    <button class="btn google" id="googleLoginBtn" type="button">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.1h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.6-10.3 6.6-17.2z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-2.9-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.5-2 15.5-5.6l-7.6-5.9c-2 1.4-4.7 2.4-7.9 2.4-6.4 0-11.7-3.7-13.6-8.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+      الدخول بجوجل
+    </button>
+    <div class="err" id="googleErr"></div>
     <div style="text-align:center;margin-top:6px">
       <button class="linkbtn" id="forgotBtn">نسيت الباسورد؟</button>
     </div>
@@ -384,6 +403,10 @@
 
 <!-- ============ app ============ -->
 <main id="appView" style="display:none">
+  <div class="acc-bar" id="accBar" style="display:none">
+    <span id="accTxt">اربط جوجل عشان تدخل بضغطة واحدة</span>
+    <button class="btn small ghost" id="linkGoogleBtn" type="button">ربط حساب جوجل</button>
+  </div>
   <div class="norole" id="noRole" style="display:none">
     <div class="norole-in">
       <b>الحساب ده مش متسجل كأدمن على المتجر.</b>
@@ -546,7 +569,8 @@
    الصلاحيات متطبّقة في قاعدة البيانات نفسها (Firestore rules).
    ============================================================ */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, setPersistence, browserLocalPersistence }
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, setPersistence, browserLocalPersistence,
+  GoogleAuthProvider, signInWithPopup, linkWithPopup, linkWithCredential }
   from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocFromServer, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
   onSnapshot, query, orderBy, serverTimestamp }
@@ -633,6 +657,49 @@ function renderPreview(){
 }
 
 /* ---------------- دخول ---------------- */
+/* جوجل: نفس الحساب بالـ uid. لو الإيميل عنده باسورد قبل كده، بنخزن
+   الاعتماد المؤقت وبنربطه بعد ما يدخل بالباسورد — فالـ uid ما بيتغيرش. */
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: "select_account" });
+let pendingGoogleCred = null, pendingGoogleEmail = "";
+
+function googleErrMsg(e){
+  const c = (e && e.code) || "";
+  if (c.includes("popup-closed-by-user") || c.includes("cancelled-popup-request"))
+    return "اتقفلت نافذة جوجل قبل ما تكمّل — اضغط الزرار وجرب تاني";
+  if (c.includes("popup-blocked"))
+    return "المتصفح منع نافذة جوجل. اسمح بالنوافذ المنبثقة للموقع ده وجرب تاني، أو ادخل بالإيميل والباسورد";
+  if (c.includes("unauthorized-domain")) return "الدومين مش مسموح في إعدادات فايربيز — كلّم صاحب المتجر";
+  if (c.includes("operation-not-allowed")) return "الدخول بجوجل مش مفعّل في فايربيز — كلّم صاحب المتجر";
+  if (c.includes("network")) return "النت واقع — جرب تاني";
+  return "مش قادر أدخل بجوجل دلوقتي — جرب تاني، أو ادخل بالإيميل والباسورد";
+}
+
+$("googleLoginBtn").addEventListener("click", async () => {
+  err("googleErr", ""); err("loginErr", "");
+  const b = $("googleLoginBtn");
+  b.disabled = true;
+  try {
+    try { await setPersistence(auth, browserLocalPersistence); } catch (e) { console.warn(e); }
+    await signInWithPopup(auth, googleProvider);
+    /* النجاح بيتكمّل في onAuthStateChanged زي أي دخول */
+  } catch (e) {
+    const c = (e && e.code) || "";
+    if (c.includes("account-exists-with-different-credential")){
+      pendingGoogleCred  = (e && e.credential) || null;
+      pendingGoogleEmail = ((e && e.email) || "").trim();
+      if (pendingGoogleEmail) $("email").value = pendingGoogleEmail;
+      $("pass").focus();
+      err("googleErr", "الإيميل ده عليه حساب بالباسورد. اكتب باسوردك فوق واضغط «دخول» — وبعدها هيربط جوجل بالحساب ده على طول.");
+    } else {
+      console.error(e);
+      err("googleErr", googleErrMsg(e));
+    }
+  } finally {
+    b.disabled = false;
+  }
+});
+
 $("loginBtn").addEventListener("click", async () => {
   const email = $("email").value.trim();
   const pass  = $("pass").value;
@@ -642,6 +709,19 @@ $("loginBtn").addEventListener("click", async () => {
   try {
     try { await setPersistence(auth, browserLocalPersistence); } catch (e) { console.warn(e); }
     await signInWithEmailAndPassword(auth, email, pass);
+    /* لو كان جاي من زرار جوجل على نفس الإيميل: نربط جوجل بالحساب نفسه */
+    if (pendingGoogleCred && pendingGoogleEmail && email.toLowerCase() === pendingGoogleEmail.toLowerCase()){
+      const cred = pendingGoogleCred;
+      pendingGoogleCred = null; pendingGoogleEmail = "";
+      try {
+        await linkWithCredential(auth.currentUser, cred);
+        toast("تم ربط حساب جوجل بالحساب ده ✅");
+        renderAccBar();
+      } catch (e2) {
+        console.warn("link after password login failed", e2);
+        toast("دخلت عادي، بس ربط جوجل ما نجحش — جرب من «ربط حساب جوجل» جوه اللوحة");
+      }
+    }
   } catch (e) {
     err("loginErr", arabicAuthError(e));
   } finally {
@@ -686,6 +766,46 @@ function arabicAuthError(e){
 
 $("logout").addEventListener("click", () => signOut(auth));
 
+/* ربط جوجل بحساب داخل بالفعل (مالك أو أدمن) — نفس الـ uid، ومفيش أي كتابة صلاحية */
+$("linkGoogleBtn").addEventListener("click", async () => {
+  if (!auth.currentUser) return;
+  const b = $("linkGoogleBtn");
+  b.disabled = true;
+  try {
+    await linkWithPopup(auth.currentUser, googleProvider);
+    toast("تم ربط حساب جوجل ✅ — هتقدر تدخل بيه من غير باسورد");
+    renderAccBar();
+  } catch (e) {
+    const c = (e && e.code) || "";
+    console.warn("linkWithPopup failed", e);
+    if (c.includes("provider-already-linked")) toast("جوجل مربوط بالحساب ده بالفعل");
+    else if (c.includes("credential-already-in-use") || c.includes("email-already-in-use"))
+      toast("حساب جوجل ده مربوط بحساب تاني — استخدم حساب جوجل اللي عليه نفس الإيميل");
+    else if (c.includes("popup-closed-by-user") || c.includes("cancelled-popup-request"))
+      toast("اتقفلت نافذة جوجل قبل ما تكمّل — جرب تاني");
+    else if (c.includes("requires-recent-login"))
+      toast("للأمان: اخرج وادخل تاني بالإيميل والباسورد، وبعدها اربط جوجل");
+    else if (c.includes("unauthorized-domain") || c.includes("operation-not-allowed"))
+      toast("إعدادات فايربيز مش مسمحة بجوجل — كلّم صاحب المتجر");
+    else toast("مش قادر أربط جوجل دلوقتي — جرب تاني");
+  } finally {
+    b.disabled = false;
+  }
+});
+
+function renderAccBar(){
+  const bar = $("accBar");
+  if (!bar) return;
+  const u = auth.currentUser;
+  if (!u || !myRole){ bar.style.display = "none"; return; }
+  const linked = u.providerData.some(p => p.providerId === "google.com");
+  bar.style.display = "";
+  $("accTxt").textContent = linked
+    ? "حساب جوجل مربوط بالحساب ده ✅ — تقدر تدخل بضغطة واحدة"
+    : "اربط جوجل عشان تدخل بضغطة واحدة من غير باسورد";
+  $("linkGoogleBtn").style.display = linked ? "none" : "";
+}
+
 const HARD_AUTH_ERRORS = ["auth/user-token-expired","auth/user-disabled","auth/user-not-found",
   "auth/invalid-user-token","auth/invalid-refresh-token","auth/requires-recent-login"];
 
@@ -724,6 +844,7 @@ onAuthStateChanged(auth, async user => {
   $("noRole").style.display = myRole ? "none" : "";
   $("roleBadge").textContent = myRole === "owner" ? "مالك" : (myRole === "admin" ? "أدمن" : "بدون صلاحية");
   $("roleBadge").className = "badge" + (myRole === "owner" ? " owner" : "");
+  renderAccBar();
   document.querySelectorAll('[data-owner="1"]').forEach(el => {
     el.style.display = myRole === "owner" ? "" : "none";
   });
