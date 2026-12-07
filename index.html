@@ -674,8 +674,9 @@ const filtersEl = document.getElementById("filters");
 function renderFilters(){
   if (!ready || !products.length){ filtersEl.hidden = true; return; }
   if (selected !== "all" && !SECTIONS.some(s => s.id === selected)) selected = "all";
-  const chips = [{ id: "all", title: "الكل", n: products.length }].concat(
-    SECTIONS.map(s => ({ id: s.id, title: s.title, n: products.filter(p => p.category === s.id).length }))
+  const base = showSoldOut ? products : products.filter(p => !p.soldOut);
+  const chips = [{ id: "all", title: "الكل", n: base.length }].concat(
+    SECTIONS.map(s => ({ id: s.id, title: s.title, n: base.filter(p => p.category === s.id).length }))
   );
   filtersEl.hidden = false;
   const soldCount = products.filter(p => p.soldOut).length;
