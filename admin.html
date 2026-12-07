@@ -251,6 +251,23 @@
 
   .codebox{border-radius:16px;background:#0b121a;border:1px dashed var(--line-strong);color:var(--gold-hi)}
   @media(prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+  .norole{margin:4px 0 18px}
+  .norole-in{
+    display:flex;flex-direction:column;gap:8px;align-items:flex-start;
+    border:1px solid rgba(216,180,92,.45);border-radius:16px;
+    background:linear-gradient(180deg, rgba(216,180,92,.12), rgba(216,180,92,.05));
+    padding:16px 18px;
+  }
+  .norole-in b{color:var(--gold-hi);font-size:14.5px;font-weight:800}
+  .norole-in span{color:var(--muted);font-size:13px;line-height:1.8}
+  .norole-in a{color:#03210f;background:linear-gradient(180deg,var(--gold-hi),var(--gold));
+    border-radius:999px;padding:9px 16px;font-size:13px;font-weight:800}
+  .sec-add{display:flex;gap:8px;align-items:center}
+  .sec-add .inp{flex:1}
+  .sec-add .btn{margin-top:0;flex:0 0 auto;padding:12px 18px}
+  .sec-row{display:flex;gap:8px;align-items:center}
+  .sec-row .inp{flex:1;min-width:0}
+  .sec-row .icobtn{flex:0 0 auto;font-size:12px;padding:0 12px;height:38px}
   @media(max-width:620px){
     .top-in{padding:9px 12px;gap:8px}
     .who{gap:6px}
@@ -305,6 +322,13 @@
 
 <!-- ============ app ============ -->
 <main id="appView" style="display:none">
+  <div class="norole" id="noRole" style="display:none">
+    <div class="norole-in">
+      <b>الحساب ده مش متسجل كأدمن على المتجر.</b>
+      <span>يعني تقدر تدخل، بس مش هتقدر تحفظ منتجات. الحل: اعمل حساب جديد بكود دعوة من صاحب المتجر.</span>
+      <a href="signup.html">افتح صفحة التسجيل بالكود</a>
+    </div>
+  </div>
   <div class="tabs">
     <button class="tab on" data-tab="products">المنتجات</button>
     <button class="tab" data-tab="settings" data-owner="1">إعدادات المتجر</button>
@@ -342,11 +366,7 @@
       </div>
 
       <label class="lbl" for="pcat">القسم</label>
-      <select class="inp" id="pcat">
-        <option value="accessories">إكسسوارات</option>
-        <option value="clothes">ملابس</option>
-        <option value="bags">شنط</option>
-      </select>
+      <select class="inp" id="pcat"></select>
 
       <button class="btn" id="saveBtn">حفظ المنتج</button>
       <button class="btn ghost" id="cancelEdit" style="display:none">إلغاء التعديل</button>
@@ -377,6 +397,20 @@
       <input class="inp" id="wa" dir="ltr" inputmode="numeric" placeholder="201276840850">
       <button class="btn" id="waSave">حفظ الرقم</button>
       <div class="err" id="waErr"></div>
+    </div>
+
+    <div class="box">
+      <h2>أقسام المتجر</h2>
+      <p class="hint">الأقسام اللي بتظهر للزائر كأزرار تحت الهيدر، والمنتج بيختار قسمه منها.</p>
+      <label class="lbl" for="secName">قسم جديد</label>
+      <div class="sec-add">
+        <input class="inp" id="secName" placeholder="مثال: ملابس">
+        <button class="btn" id="secAdd" type="button">أضف القسم</button>
+      </div>
+      <div class="err" id="secErr"></div>
+      <label class="lbl">الأقسام الحالية</label>
+      <div class="list" id="secList"></div>
+      <p class="hint" style="margin-top:12px">لو شلت قسم، منتجاته مش بتختفي — بتظهر في «الكل» لحد ما تنقلها لقسم تاني.</p>
     </div>
   </section>
 
@@ -571,6 +605,7 @@ onAuthStateChanged(auth, async user => {
   $("appView").style.display = "";
   $("topbar").style.display = "";
   $("whoMail").textContent = me.email;
+  $("noRole").style.display = myRole ? "none" : "";
   $("roleBadge").textContent = myRole === "owner" ? "مالك" : "أدمن";
   $("roleBadge").className = "badge" + (myRole === "owner" ? " owner" : "");
   document.querySelectorAll('[data-owner="1"]').forEach(el => {
@@ -700,7 +735,8 @@ function setPhoto(data){
 
 function clearForm(){
   editingId = null;
-  $("pname").value = ""; $("pprice").value = ""; $("pcat").value = "accessories";
+  $("pname").value = ""; $("pprice").value = "";
+  $("pcat").value = SECTIONS.length ? SECTIONS[0].id : "";
   setPhoto("");
   $("formTitle").textContent = "إضافة منتج";
   $("saveBtn").textContent = "حفظ المنتج";
@@ -712,7 +748,7 @@ function startEdit(p){
   editingId = p.id;
   $("pname").value = p.name || "";
   $("pprice").value = p.price || "";
-  $("pcat").value = p.category || "accessories";
+  $("pcat").value = p.category || (SECTIONS.length ? SECTIONS[0].id : "");
   setPhoto(p.image || "");
   $("formTitle").textContent = "تعديل منتج";
   $("saveBtn").textContent = "حفظ التعديلات";
@@ -729,6 +765,7 @@ $("saveBtn").addEventListener("click", async () => {
   const category = $("pcat").value;
   if (!name){ err("prodErr", "اكتب اسم المنتج"); return; }
   if (!photoData){ err("prodErr", "اختار صورة للمنتج"); return; }
+  if (!category){ err("prodErr", "ضيف قسم الأول من إعدادات المتجر"); return; }
   if (!myRole){ err("prodErr", "الحساب ده مش عليه صلاحية"); return; }
 
   $("saveBtn").disabled = true;
@@ -745,7 +782,9 @@ $("saveBtn").addEventListener("click", async () => {
     clearForm();
   } catch (e) {
     console.error(e);
-    err("prodErr", "مش قادر أحفظ — تأكد إنك داخل بحساب مسؤول");
+    err("prodErr", myRole
+      ? "مش قادر أحفظ دلوقتي — جرب تاني بعد شوية"
+      : "الحساب ده مش متسجل كأدمن — اعمل حساب جديد بكود دعوة من صاحب المتجر");
   } finally {
     $("saveBtn").disabled = false;
   }
@@ -753,12 +792,89 @@ $("saveBtn").addEventListener("click", async () => {
 
 /* ---------------- إعدادات المتجر (مالك) ---------------- */
 let unsubSettings = null;
+let SECTIONS = [];
+
 function loadSettings(){
   if (unsubSettings) return;
   unsubSettings = onSnapshot(doc(db, "settings", "store"), snap => {
-    $("wa").value = snap.exists() ? (snap.data().waNumber || "") : "";
+    const d = snap.exists() ? snap.data() : {};
+    $("wa").value = d.waNumber || "";
+    SECTIONS = Array.isArray(d.sections)
+      ? d.sections.filter(x => x && x.id && x.title).map(x => ({ id: String(x.id), title: String(x.title) }))
+      : [];
+    renderSectionOptions();
+    renderSectionsList();
+  }, e => console.error(e));
+}
+
+function renderSectionOptions(){
+  const sel = $("pcat");
+  const current = sel.value;
+  sel.innerHTML = "";
+  if (!SECTIONS.length){
+    const o = document.createElement("option");
+    o.value = ""; o.textContent = "مفيش أقسام — ضيفها من إعدادات المتجر";
+    sel.appendChild(o);
+    sel.disabled = true;
+    return;
+  }
+  sel.disabled = false;
+  SECTIONS.forEach(sec => {
+    const o = document.createElement("option");
+    o.value = sec.id; o.textContent = sec.title;
+    sel.appendChild(o);
+  });
+  sel.value = SECTIONS.some(s => s.id === current) ? current : SECTIONS[0].id;
+}
+
+function renderSectionsList(){
+  const box = $("secList");
+  if (!box) return;
+  if (!SECTIONS.length){ box.innerHTML = '<div class="empty">مفيش أقسام لسه — ضيف واحد من فوق.</div>'; return; }
+  box.innerHTML = "";
+  SECTIONS.forEach(sec => {
+    const row = document.createElement("div");
+    row.className = "item sec-row";
+    const inp = document.createElement("input");
+    inp.className = "inp"; inp.value = sec.title; inp.setAttribute("aria-label", "اسم القسم");
+    const save = document.createElement("button");
+    save.className = "icobtn"; save.type = "button"; save.textContent = "حفظ";
+    const del = document.createElement("button");
+    del.className = "icobtn"; del.type = "button"; del.textContent = "🗑";
+    save.addEventListener("click", async () => {
+      const t = inp.value.trim();
+      if (!t){ toast("اكتب اسم القسم"); return; }
+      await saveSections(SECTIONS.map(x => x.id === sec.id ? { id: x.id, title: t } : x));
+      toast("اسم القسم اتعدل");
+    });
+    del.addEventListener("click", async () => {
+      await saveSections(SECTIONS.filter(x => x.id !== sec.id));
+      toast("القسم اتشال — منتجاته هتظهر في «الكل»");
+    });
+    row.appendChild(inp); row.appendChild(save); row.appendChild(del);
+    box.appendChild(row);
   });
 }
+
+async function saveSections(list){
+  try {
+    await setDoc(doc(db, "settings", "store"), { sections: list, updatedAt: serverTimestamp() }, { merge: true });
+  } catch (e) {
+    console.error(e);
+    toast("مش قادر أحفظ الأقسام");
+  }
+}
+
+$("secAdd").addEventListener("click", async () => {
+  const t = $("secName").value.trim();
+  if (!t){ err("secErr", "اكتب اسم القسم"); return; }
+  if (SECTIONS.some(s => s.title === t)){ err("secErr", "القسم ده موجود بالفعل"); return; }
+  err("secErr", "");
+  const id = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  await saveSections(SECTIONS.concat([{ id, title: t }]));
+  $("secName").value = "";
+  toast("القسم اتضاف");
+});
 
 $("waSave").addEventListener("click", async () => {
   const raw = $("wa").value.replace(/[^0-9]/g, "");

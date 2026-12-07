@@ -181,6 +181,16 @@ $("go").addEventListener("click", async () => {
       say("الحساب اتعمل بس الصلاحية مش اتظبطت — كلم صاحب المتجر");
       return;
     }
+    /* ٥) نتأكد إن الصلاحية اتكتبت فعلًا */
+    try {
+      const check = await getDoc(doc(db, "users", cred.user.uid));
+      if (!check.exists() || check.data().role !== "admin"){
+        say("الحساب اتعمل بس صلاحية الأدمن مش متسجلة — ابعت لصاحب المتجر الرسالة دي: الصلاحية مش اتسجلت");
+        return;
+      }
+    } catch (e) {
+      console.error(e);
+    }
 
     $("formCard").style.display = "none";
     $("doneCard").style.display = "";

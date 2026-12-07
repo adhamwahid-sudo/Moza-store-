@@ -122,6 +122,45 @@
     border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:rgba(216,180,92,.05);
   }
 
+  /* ---------------- filters ---------------- */
+  .filters{
+    position:sticky;top:64px;z-index:30;
+    background:rgba(8,11,16,.82);
+    backdrop-filter:saturate(140%) blur(14px);-webkit-backdrop-filter:saturate(140%) blur(14px);
+    border-bottom:1px solid var(--hair);
+  }
+  .filters-in{
+    max-width:1160px;margin:0 auto;padding:10px 16px;
+    display:flex;align-items:center;gap:8px;overflow-x:auto;
+    scrollbar-width:none;-ms-overflow-style:none;scroll-snap-type:x proximity;
+  }
+  .filters-in::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
+    border:1px solid var(--line);background:rgba(255,255,255,.02);
+    color:var(--muted);border-radius:999px;padding:8px 15px;
+    font-size:13px;font-weight:700;font-family:inherit;white-space:nowrap;cursor:pointer;
+    scroll-snap-align:start;
+    transition:color .2s,border-color .2s,background .2s,transform .2s;
+  }
+  .chip:hover{color:var(--gold-hi);border-color:var(--line-strong);background:rgba(216,180,92,.06)}
+  .chip:active{transform:scale(.97)}
+  .chip.on{
+    background:linear-gradient(180deg,var(--gold-hi),var(--gold));
+    color:#231a06;border-color:transparent;font-weight:800;
+    box-shadow:0 8px 20px rgba(216,180,92,.2);
+  }
+  .chip .n{font-size:11px;font-weight:700;opacity:.7;min-width:14px;text-align:center}
+  .chip.on .n{opacity:.85}
+  .cat-all{padding-top:26px}
+  .empty-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:22px}
+  .empty-actions .cta{margin-top:0}
+  .cta-solid{
+    background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#231a06;
+    border-color:transparent;font-weight:800;cursor:pointer;font-family:inherit;
+  }
+  .cta-solid:hover{background:linear-gradient(180deg,#fff0c4,var(--gold));color:#231a06}
+
   .grid{display:grid;grid-template-columns:1fr;gap:20px}
   @media(min-width:560px){ .grid{grid-template-columns:repeat(2,1fr);gap:22px} }
   @media(min-width:960px){ .grid{grid-template-columns:repeat(3,1fr)} }
@@ -246,6 +285,8 @@
   </div>
 </header>
 
+<nav class="filters" id="filters" hidden aria-label="أقسام المتجر"></nav>
+
 <section class="hero">
   <div class="eyebrow">MOZA STORE</div>
   <h1>MOZA</h1>
@@ -292,11 +333,9 @@ const firebaseConfig = {
   appId: "1:986820552065:web:024666164bfceef759f480"
 };
 
-const SECTIONS = [
-  { id: "accessories", title: "إكسسوارات" },
-  { id: "clothes",     title: "ملابس" },
-  { id: "bags",        title: "شنط" },
-];
+/* الأقسام بقت بيانات في إعدادات المتجر (settings/store → sections) */
+let SECTIONS = [];
+let selected = "all";
 
 const WA_DEFAULT = "201276840850";
 
@@ -343,6 +382,103 @@ function emptyState(){
   return box;
 }
 
+function esc(v){
+  return String(v == null ? "" : v).replace(/[&<>"']/g, c => (
+    { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]
+  ));
+}
+
+function buildCard(p, i){
+  const name  = (p.name  || "").trim();
+  const price = (p.price || "").trim();
+  const card = document.createElement("article");
+  card.className = "card";
+  card.style.animationDelay = (i * 55) + "ms";
+
+  const frame = document.createElement("div");
+  frame.className = "frame";
+  if (p.image){
+    const img = document.createElement("img");
+    img.src = p.image;
+    img.alt = name || "منتج";
+    img.loading = "lazy";
+    frame.appendChild(img);
+  } else {
+    const mk = document.createElement("span");
+    mk.className = "empty-mark";
+    mk.textContent = "MOZA";
+    frame.appendChild(mk);
+  }
+
+  const nm = document.createElement("div");
+  nm.className = "name";
+  nm.textContent = name || "منتج";
+
+  const pr = document.createElement("div");
+  pr.className = "price-row";
+  pr.innerHTML = `<span class="cur">جنيه</span><span class="price"></span>`;
+  pr.querySelector(".price").textContent = price || "—";
+
+  const btn = document.createElement("a");
+  btn.className = "order";
+  btn.target = "_blank";
+  btn.rel = "noopener";
+  btn.href = waLink(name, price);
+  btn.innerHTML = `${ICON_WA} اطلب على واتساب`;
+
+  card.appendChild(frame);
+  card.appendChild(nm);
+  card.appendChild(pr);
+  card.appendChild(btn);
+  return card;
+}
+
+const BAG_ICON = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`;
+const WA_LINK_GENERAL = () => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("أهلاً MOZA 👋 عايز أستفسر عن المنتجات")}`;
+
+function emptySection(){
+  const sec = SECTIONS.find(s => s.id === selected);
+  const box = document.createElement("div");
+  box.className = "empty-state";
+  box.innerHTML = `
+    <div class="ic">${BAG_ICON}</div>
+    <h3>مفيش منتجات في «${esc(sec ? sec.title : "")}» لسه</h3>
+    <p>القسم ده فاضي دلوقتي — بص على كل المنتجات أو كلّمنا على واتساب.</p>
+    <div class="empty-actions">
+      <button class="cta cta-solid" id="showAll" type="button">شوف كل المنتجات</button>
+      <a class="cta" target="_blank" rel="noopener" href="${WA_LINK_GENERAL()}">${ICON_WA} واتساب</a>
+    </div>`;
+  box.querySelector("#showAll").addEventListener("click", () => {
+    selected = "all";
+    renderFilters();
+    render();
+  });
+  return box;
+}
+
+const filtersEl = document.getElementById("filters");
+
+function renderFilters(){
+  if (!ready || (!products.length && !SECTIONS.length)){ filtersEl.hidden = true; return; }
+  if (selected !== "all" && !SECTIONS.some(s => s.id === selected)) selected = "all";
+  const chips = [{ id: "all", title: "الكل", n: products.length }].concat(
+    SECTIONS.map(s => ({ id: s.id, title: s.title, n: products.filter(p => p.category === s.id).length }))
+  );
+  filtersEl.hidden = false;
+  filtersEl.innerHTML = `<div class="filters-in">` + chips.map(c => (
+    `<button class="chip ${c.id === selected ? "on" : ""}" type="button" data-id="${esc(c.id)}">` +
+    `${esc(c.title)}<span class="n">${c.n}</span></button>`
+  )).join("") + `</div>`;
+}
+
+filtersEl.addEventListener("click", e => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  selected = b.dataset.id;
+  renderFilters();
+  render();
+});
+
 function render(){
   if (!ready) return;
   root.innerHTML = "";
@@ -352,78 +488,37 @@ function render(){
     return;
   }
 
-  SECTIONS.filter(sec => products.some(p => p.category === sec.id)).forEach(sec => {
-    const items = products.filter(p => p.category === sec.id);
-    const wrap = document.createElement("section");
-    wrap.className = "cat";
-    wrap.innerHTML = `
-      <div class="cat-head">
-        <h2>${sec.title}</h2>
-        <span class="rule"></span>
-        <span class="slots">${items.length} منتج</span>
-      </div>
-      <div class="grid"></div>`;
-    const grid = wrap.querySelector(".grid");
+  const list = selected === "all" ? products : products.filter(p => p.category === selected);
+  if (!list.length){
+    root.appendChild(emptySection());
+    return;
+  }
 
-    items.forEach((p, i) => {
-      const name  = (p.name  || "").trim();
-      const price = (p.price || "").trim();
-      const card = document.createElement("article");
-      card.className = "card";
-      card.style.animationDelay = (i * 55) + "ms";
-
-      const frame = document.createElement("div");
-      frame.className = "frame";
-      if (p.image){
-        const img = document.createElement("img");
-        img.src = p.image;
-        img.alt = name || "منتج";
-        img.loading = "lazy";
-        frame.appendChild(img);
-      } else {
-        const mk = document.createElement("span");
-        mk.className = "empty-mark";
-        mk.textContent = "MOZA";
-        frame.appendChild(mk);
-      }
-
-      const nm = document.createElement("div");
-      nm.className = "name";
-      nm.textContent = name || "منتج";
-
-      const pr = document.createElement("div");
-      pr.className = "price-row";
-      pr.innerHTML = `<span class="cur">جنيه</span><span class="price"></span>`;
-      pr.querySelector(".price").textContent = price || "—";
-
-      const btn = document.createElement("a");
-      btn.className = "order";
-      btn.target = "_blank";
-      btn.rel = "noopener";
-      btn.href = waLink(name, price);
-      btn.innerHTML = `${ICON_WA} اطلب على واتساب`;
-
-      card.appendChild(frame);
-      card.appendChild(nm);
-      card.appendChild(pr);
-      card.appendChild(btn);
-      grid.appendChild(card);
-    });
-
-    root.appendChild(wrap);
-  });
+  const wrap = document.createElement("section");
+  wrap.className = "cat cat-all";
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  list.forEach((p, i) => grid.appendChild(buildCard(p, i)));
+  wrap.appendChild(grid);
+  root.appendChild(wrap);
 }
 
 onSnapshot(doc(db, "settings", "store"), snap => {
-  const v = snap.exists() ? (snap.data().waNumber || "").replace(/[^0-9]/g, "") : "";
+  const d = snap.exists() ? snap.data() : {};
+  const v = (d.waNumber || "").replace(/[^0-9]/g, "");
   WA_NUMBER = v || WA_DEFAULT;
+  SECTIONS = Array.isArray(d.sections)
+    ? d.sections.filter(x => x && x.id && x.title).map(x => ({ id: String(x.id), title: String(x.title) }))
+    : [];
   setLinks();
+  renderFilters();
   render();
 }, () => { setLinks(); });
 
 onSnapshot(query(collection(db, "products"), orderBy("createdAt", "asc")), snap => {
   products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
   ready = true;
+  renderFilters();
   render();
 }, err => {
   ready = true;
