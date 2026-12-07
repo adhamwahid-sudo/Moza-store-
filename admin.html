@@ -262,6 +262,7 @@
   .norole-in span{color:var(--muted);font-size:13px;line-height:1.8}
   .norole-in a{color:#03210f;background:linear-gradient(180deg,var(--gold-hi),var(--gold));
     border-radius:999px;padding:9px 16px;font-size:13px;font-weight:800}
+  .inp{scroll-margin-top:90px}
   .sec-add{display:flex;gap:8px;align-items:center}
   .sec-add .inp{flex:1 1 auto;min-width:0;width:auto}
   .sec-add .btn{margin-top:0;flex:0 0 auto;width:auto;padding:12px 18px;white-space:nowrap}
@@ -554,6 +555,7 @@ $("loginBtn").addEventListener("click", async () => {
   }
 });
 $("pass").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").click(); });
+$("email").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").click(); });
 
 /* نسيت الباسورد — يبعت لينك على الإيميل يحدد منه باسورد جديد بنفسه */
 $("forgotBtn").addEventListener("click", async () => {
@@ -600,6 +602,14 @@ onAuthStateChanged(auth, async user => {
     return;
   }
   me = { uid: user.uid, email: user.email || "" };
+  /* نتأكد إن الجلسة لسه حقيقية — حساب اتمسح أو جلسة قديمة لازم تخرج */
+  try {
+    await user.getIdToken(true);
+  } catch (e) {
+    try { await signOut(auth); } catch (_) {}
+    err("loginErr", "الجلسة القديمة انتهت — ادخل تاني بإيميلك وباسوردك");
+    return;
+  }
   myRole = await loadRole();
   $("loginView").style.display = "none";
   $("appView").style.display = "";
@@ -611,7 +621,8 @@ onAuthStateChanged(auth, async user => {
   document.querySelectorAll('[data-owner="1"]').forEach(el => {
     el.style.display = myRole === "owner" ? "" : "none";
   });
-  if (myRole === "owner"){ loadSettings(); loadAdmins(); loadInvites(); }
+  loadSettings();
+  if (myRole === "owner"){ loadAdmins(); loadInvites(); }
   startProducts();
 });
 
@@ -627,6 +638,7 @@ async function loadRole(){
 /* ---------------- تابات ---------------- */
 document.querySelectorAll(".tab").forEach(t => {
   t.addEventListener("click", () => {
+    if (t.dataset.tab === "admins" && myRole === "owner"){ loadInvites(); loadAdmins(); }
     document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
     document.querySelectorAll(".panel").forEach(x => x.classList.remove("on"));
     t.classList.add("on");
@@ -670,10 +682,10 @@ function renderProducts(){
     const acts = document.createElement("div");
     acts.className = "acts";
     const edit = document.createElement("button");
-    edit.className = "icobtn"; edit.title = "تعديل"; edit.textContent = "✎";
+    edit.className = "icobtn"; edit.title = "تعديل"; edit.setAttribute("aria-label", "تعديل المنتج"); edit.textContent = "✎";
     edit.addEventListener("click", () => startEdit(p));
     const del = document.createElement("button");
-    del.className = "icobtn del"; del.title = "مسح"; del.textContent = "🗑";
+    del.className = "icobtn del"; del.title = "مسح"; del.setAttribute("aria-label", "مسح المنتج"); del.textContent = "🗑";
     del.addEventListener("click", async () => {
       if (!confirm("تمسح المنتج ده؟")) return;
       try { await deleteDoc(doc(db, "products", p.id)); toast("المنتج اتمسح"); }
@@ -712,7 +724,7 @@ function compress(file){
         if (data.length < 620000) break;
         max = Math.round(max * 0.78); q = Math.max(0.5, q - 0.1);
       }
-      if (data.length > 780000){ err("prodErr", "الصورة كبيرة أوي — جرب صورة تانية"); return; }
+      if (data.length > 650000){ err("prodErr", "الصورة كبيرة أوي — جرب صورة أصغر أو أوضح"); return; }
       photoData = data;
       const pk = $("picker");
       pk.classList.add("has");
@@ -840,8 +852,10 @@ function renderSectionsList(){
     inp.className = "inp"; inp.value = sec.title; inp.setAttribute("aria-label", "اسم القسم");
     const save = document.createElement("button");
     save.className = "icobtn"; save.type = "button"; save.textContent = "حفظ";
+    save.setAttribute("aria-label", "حفظ اسم القسم");
     const del = document.createElement("button");
     del.className = "icobtn"; del.type = "button"; del.textContent = "🗑";
+    del.setAttribute("aria-label", "مسح القسم");
     save.addEventListener("click", async () => {
       const t = inp.value.trim();
       if (!t){ toast("اكتب اسم القسم"); return; }
@@ -867,12 +881,15 @@ async function saveSections(list){
 }
 
 $("secAdd").addEventListener("click", async () => {
+  if ($("secAdd").disabled) return;
   const t = $("secName").value.trim();
   if (!t){ err("secErr", "اكتب اسم القسم"); return; }
   if (SECTIONS.some(s => s.title === t)){ err("secErr", "القسم ده موجود بالفعل"); return; }
   err("secErr", "");
   const id = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  $("secAdd").disabled = true;
   await saveSections(SECTIONS.concat([{ id, title: t }]));
+  $("secAdd").disabled = false;
   $("secName").value = "";
   toast("القسم اتضاف");
 });

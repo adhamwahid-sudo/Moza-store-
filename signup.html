@@ -75,13 +75,13 @@
     <input class="inp code" id="code" dir="ltr" autocomplete="off" spellcheck="false" placeholder="ABC1234">
 
     <label class="lbl" for="email">إيميلك</label>
-    <input class="inp" id="email" type="email" dir="ltr" autocomplete="username" placeholder="name@example.com">
+    <input class="inp" id="email" name="signup-email" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com">
 
     <label class="lbl" for="pass">باسورد من اختيارك (6 حروف أو أكتر)</label>
-    <input class="inp" id="pass" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••••">
+    <input class="inp" id="pass" name="signup-pass" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••••">
 
     <label class="lbl" for="pass2">الباسورد تاني</label>
-    <input class="inp" id="pass2" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••••">
+    <input class="inp" id="pass2" name="signup-pass2" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••••">
 
     <button class="btn" id="go">إنشاء الحساب</button>
     <div class="msg" id="msg"></div>
@@ -103,7 +103,7 @@
    الكود بيتحرق أول ما يتستخدم، والحساب بياخد صلاحية أدمن بس.
    ============================================================ */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signOut }
+import { getAuth, createUserWithEmailAndPassword, signOut, deleteUser }
   from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore, doc, getDoc, updateDoc, setDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
@@ -124,6 +124,8 @@ const db   = getFirestore(app);
 
 const $ = id => document.getElementById(id);
 function say(t, ok){ const m = $("msg"); m.textContent = t || ""; m.className = "msg" + (ok ? " ok" : ""); }
+
+["code","email","pass","pass2"].forEach(id => { const el = $(id); if (el) el.addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); }); });
 
 $("go").addEventListener("click", async () => {
   const code  = $("code").value.trim().toUpperCase();
@@ -156,7 +158,18 @@ $("go").addEventListener("click", async () => {
     try { cred = await createUserWithEmailAndPassword(auth, email, pass); }
     catch (e) {
       const c = (e && e.code) || "";
-      if (c.includes("email-already-in-use")) say("الإيميل ده معمول بيه حساب قبل كده");
+      if (c.includes("email-already-in-use")){
+        say("الإيميل ده معمول بيه حساب قبل كده — ادخل من لوحة التحكم بدل ما تعمل حساب جديد.");
+        const box = document.getElementById("msg");
+        if (box && !document.getElementById("goLogin")){
+          const a = document.createElement("a");
+          a.id = "goLogin"; a.href = "admin.html";
+          a.textContent = "افتح لوحة التحكم";
+          a.style.cssText = "display:inline-block;margin-top:10px;color:#231a06;background:linear-gradient(180deg,#f4dda0,#d8b45c);border-radius:999px;padding:9px 16px;font-weight:800;text-decoration:none";
+          box.appendChild(document.createElement("br"));
+          box.appendChild(a);
+        }
+      }
       else if (c.includes("invalid-email")) say("الإيميل مش مكتوب صح");
       else if (c.includes("weak-password")) say("الباسورد ضعيف — 6 حروف على الأقل");
       else say("مش قادر أعمل الحساب دلوقتي — جرب تاني");
@@ -167,8 +180,9 @@ $("go").addEventListener("click", async () => {
     try {
       await updateDoc(ref, { redeemedBy: cred.user.uid, redeemedAt: serverTimestamp() });
     } catch (e) {
+      try { await deleteUser(cred.user); } catch (_) {}
       await signOut(auth);
-      say("الكود ده اتاخد من حد تاني في نفس اللحظة — اطلب كود جديد");
+      say("الكود ده اتاخد من حد تاني في نفس اللحظة — اطلب كود جديد وجرب تاني");
       return;
     }
 
@@ -178,7 +192,9 @@ $("go").addEventListener("click", async () => {
         email, role: "admin", inviteCode: code, createdAt: serverTimestamp()
       });
     } catch (e) {
-      say("الحساب اتعمل بس الصلاحية مش اتظبطت — كلم صاحب المتجر");
+      try { await deleteUser(cred.user); } catch (_) {}
+      await signOut(auth);
+      say("حصلت مشكلة والصلاحية مش اتسجلت — جرب تاني، ولو كررت نفس المشكلة كلم صاحب المتجر");
       return;
     }
     /* ٥) نتأكد إن الصلاحية اتكتبت فعلًا */

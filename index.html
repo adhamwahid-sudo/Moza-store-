@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
+  html{scroll-padding-top:80px}
   :root{
     --bg:#080b10;
     --surface:#101822;
@@ -136,7 +137,8 @@
   }
   .filters-in::-webkit-scrollbar{display:none}
   .chip{
-    flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    min-height:40px;
     border:1px solid var(--line);background:rgba(255,255,255,.02);
     color:var(--muted);border-radius:999px;padding:8px 15px;
     font-size:13px;font-weight:700;font-family:inherit;white-space:nowrap;cursor:pointer;
@@ -198,13 +200,15 @@
 
   .name{
     margin:15px 0 0;font-size:16.5px;font-weight:700;color:#fff;line-height:1.55;text-align:right;
+    overflow-wrap:anywhere;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   }
   .price-row{
-    display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+    display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0;
     margin:14px 2px 15px;padding-top:13px;border-top:1px solid var(--hair);
   }
-  .price{font-size:21px;font-weight:800;color:var(--gold-hi);line-height:1.2}
+  .price{font-size:21px;font-weight:800;color:var(--gold-hi);line-height:1.2;
+    overflow-wrap:anywhere;min-width:0}
   .cur{font-size:12.5px;color:var(--muted);font-weight:600}
 
   .order{
@@ -523,7 +527,12 @@ onSnapshot(query(collection(db, "products"), orderBy("createdAt", "asc")), snap 
   render();
 }, err => {
   ready = true;
-  root.innerHTML = '<div class="empty-state"><h3>مش قادر أحمل المنتجات دلوقتي</h3><p>جرّب تحديث الصفحة بعد شوية.</p></div>';
+  root.innerHTML = '<div class="empty-state"><div class="ic">' + BAG_ICON + '</div>' +
+    '<h3>مش قادر أحمل المنتجات دلوقتي</h3><p>النت ممكن يكون واقع. جرّب تحديث الصفحة.</p>' +
+    '<div class="empty-actions"><button class="cta cta-solid" id="retryLoad" type="button">جرّب تاني</button></div></div>';
+  const rb = document.getElementById("retryLoad");
+  if (rb) rb.addEventListener("click", () => location.reload());
+  filtersEl.hidden = true;
   console.error(err);
 });
 
