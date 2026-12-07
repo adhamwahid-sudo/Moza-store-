@@ -263,6 +263,8 @@
   .norole-in a{color:#03210f;background:linear-gradient(180deg,var(--gold-hi),var(--gold));
     border-radius:999px;padding:9px 16px;font-size:13px;font-weight:800}
   .inp{scroll-margin-top:90px}
+  .norole-fix{margin:12px 0 6px}
+  .norole-fix .sec-add{margin-top:6px}
   .sec-add{display:flex;gap:8px;align-items:center}
   .sec-add .inp{flex:1 1 auto;min-width:0;width:auto}
   .sec-add .btn{margin-top:0;flex:0 0 auto;width:auto;padding:12px 18px;white-space:nowrap}
@@ -326,8 +328,16 @@
   <div class="norole" id="noRole" style="display:none">
     <div class="norole-in">
       <b>الحساب ده مش متسجل كأدمن على المتجر.</b>
-      <span>يعني تقدر تدخل، بس مش هتقدر تحفظ منتجات. الحل: اعمل حساب جديد بكود دعوة من صاحب المتجر.</span>
-      <a href="signup.html">افتح صفحة التسجيل بالكود</a>
+      <span>لو معاك كود دعوة من صاحب المتجر، اكتبه تحت وفعّل حسابك على طول — من غير ما تعمل حساب جديد.</span>
+      <div class="norole-fix">
+        <label class="lbl" for="fixCode">كود الدعوة</label>
+        <div class="sec-add">
+          <input class="inp" id="fixCode" dir="ltr" maxlength="8" placeholder="مثال: 6CJHHL3" autocomplete="off">
+          <button class="btn" id="fixBtn" type="button">فعّل الكود</button>
+        </div>
+        <div class="err" id="fixErr"></div>
+      </div>
+      <a href="signup.html">أو اعمل حساب جديد بالكود</a>
     </div>
   </div>
   <div class="tabs">
@@ -965,6 +975,53 @@ async function loadAdmins(){
     box.innerHTML = '<div class="empty">مش قادر أقرأ قائمة الأدمنز</div>';
   }
 }
+
+/* ---------------- تفعيل الكود للحساب الحالي (لو الحساب مش عليه صلاحية) ---------------- */
+$("fixBtn").addEventListener("click", async () => {
+  if ($("fixBtn").disabled) return;
+  if (!me || !me.uid){ err("fixErr", "ادخل بحسابك الأول"); return; }
+  const code = ($("fixCode").value || "").trim().toUpperCase();
+  err("fixErr", "");
+  if (code.length < 4){ err("fixErr", "اكتب الكود اللي أخدته من صاحب المتجر"); return; }
+  $("fixBtn").disabled = true;
+  try {
+    const ref = doc(db, "invites", code);
+    let snap;
+    try { snap = await getDocFromServer(ref); }
+    catch (e) { snap = await getDoc(ref); }
+    if (!snap.exists()){ err("fixErr", "الكود ده مش موجود — اتأكد منه تاني"); return; }
+    const inv = snap.data() || {};
+    if (inv.redeemedBy && inv.redeemedBy !== me.uid){ err("fixErr", "الكود ده اتستخدم بحساب تاني"); return; }
+    const exp = inv.expiresAt && inv.expiresAt.toDate ? inv.expiresAt.toDate() : null;
+    if (!inv.redeemedBy && exp && exp.getTime() < Date.now()){ err("fixErr", "الكود ده انتهت صلاحيته — اطلب كود جديد"); return; }
+
+    if (!inv.redeemedBy){
+      try { await updateDoc(ref, { redeemedBy: me.uid, redeemedAt: serverTimestamp() }); }
+      catch (e) { err("fixErr", "الكود ده اتاخد من حد تاني في نفس اللحظة — اطلب كود جديد"); return; }
+    }
+    try {
+      await setDoc(doc(db, "users", me.uid), {
+        email: me.email, role: "admin", inviteCode: code, createdAt: serverTimestamp()
+      });
+    } catch (e) {
+      console.error(e);
+      err("fixErr", "مش قادر أفعّل الصلاحية — جرب تاني");
+      return;
+    }
+    myRole = await loadRole();
+    if (myRole === "admin"){
+      $("noRole").style.display = "none";
+      document.querySelectorAll('[data-owner="1"]').forEach(el => { el.style.display = "none"; });
+      $("roleBadge").textContent = "أدمن";
+      $("roleBadge").className = "badge";
+      toast("الصلاحية اتفعّلت — تقدر تضيف منتجات دلوقتي");
+    } else {
+      err("fixErr", "الكود اتفعّل بس الصلاحية مش ظاهرة — اعمل تحديث للصفحة");
+    }
+  } finally {
+    $("fixBtn").disabled = false;
+  }
+});
 
 /* ---------------- أكواد الدعوة (مالك) ---------------- */
 function makeCode(){
