@@ -296,6 +296,11 @@
     border-radius:999px;padding:9px 16px;font-size:13px;font-weight:800}
   .inp{scroll-margin-top:90px}
   .norole-fix{margin:12px 0 6px}
+  .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .thumb-i{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+  .thumb-i img{width:100%;height:100%;object-fit:cover}
+  .thumb-x{position:absolute;top:2px;inset-inline-start:2px;width:20px;height:20px;border-radius:50%;
+    background:rgba(0,0,0,.65);color:#fff;font-size:13px;line-height:1;display:grid;place-items:center}
   .norole-fix .sec-add{margin-top:6px}
   .sec-add{display:flex;gap:8px;align-items:center}
   .sec-add .inp{flex:1 1 auto;min-width:0;width:auto}
@@ -409,6 +414,8 @@
       <div class="form-col">
 
       <label class="lbl">صورة المنتج</label>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="hint" id="photoHint" style="margin:6px 0 0"></div>
       <div class="picker" id="picker">
         <span class="ph">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.6-2.2h6.8L17 8.5h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.4"/></svg>
@@ -416,7 +423,7 @@
         </span>
         <img alt="">
       </div>
-      <input type="file" id="file" accept="image/*" hidden>
+      <input type="file" id="file" accept="image/*" multiple hidden>
 
       <div class="row2">
         <div>
@@ -431,6 +438,21 @@
 
       <label class="lbl" for="pcat">القسم</label>
       <select class="inp" id="pcat"></select>
+
+      <label class="lbl" for="pold">السعر قبل الخصم (اختياري)</label>
+      <input class="inp" id="pold" inputmode="numeric" placeholder="مثال: 450">
+
+      <label class="lbl" for="pstock">الحالة</label>
+      <select class="inp" id="pstock">
+        <option value="in">متوفر</option>
+        <option value="out">خلص</option>
+      </select>
+
+      <label class="lbl" for="psizes">المقاسات (اختياري — افصل بينهم بفاصلة)</label>
+      <input class="inp" id="psizes" dir="ltr" placeholder="S, M, L, XL">
+
+      <label class="lbl" for="pcolors">الألوان (اختياري — افصل بينهم بفاصلة)</label>
+      <input class="inp" id="pcolors" placeholder="أسود، ذهبي، فضي">
 
       <button class="btn" id="saveBtn">حفظ المنتج</button>
       <button class="btn ghost" id="cancelEdit" style="display:none">إلغاء التعديل</button>
@@ -563,7 +585,7 @@ let me = null;          // {uid, email}
 let myRole = null;      // 'owner' | 'admin'
 let products = [];
 let editingId = null;
-let photoData = "";
+let photos = [];
 let unsubProducts = null;
 
 /* أيقونة واتساب (نفس اللي على صفحة الموقع) */
@@ -578,8 +600,8 @@ function renderPreview(){
 
   const frame = document.createElement("div");
   frame.className = "frame";
-  if (photoData){
-    const im = document.createElement("img"); im.src = photoData; im.alt = "";
+  if (photos.length){
+    const im = document.createElement("img"); im.src = photos[0]; im.alt = "";
     frame.appendChild(im);
   } else {
     const mk = document.createElement("span"); mk.className = "empty-mark"; mk.textContent = "MOZA";
@@ -800,14 +822,22 @@ function renderProducts(){
 $("picker").addEventListener("click", () => $("file").click());
 $("pname").addEventListener("input", renderPreview);
 $("pprice").addEventListener("input", renderPreview);
-$("file").addEventListener("change", () => {
-  const f = $("file").files && $("file").files[0];
-  if (f) compress(f);
+$("file").addEventListener("change", async () => {
+  const files = Array.from(($("file").files) || []);
   $("file").value = "";
+  err("prodErr", "");
+  for (const f of files){
+    if (photos.length >= 4){ err("prodErr", "الحد الأقصى ٤ صور للمنتج"); break; }
+    const d = await compressToData(f);
+    if (d) photos.push(d);
+  }
+  renderPhotos();
+  renderPreview();
 });
 
-function compress(file){
-  if (!file.type.startsWith("image/")){ err("prodErr", "الملف ده مش صورة"); return; }
+function compressToData(file){
+  return new Promise(resolve => {
+  if (!file.type.startsWith("image/")){ err("prodErr", "الملف ده مش صورة"); resolve(""); return; }
   const fr = new FileReader();
   fr.onload = () => {
     const im = new Image();
@@ -823,31 +853,52 @@ function compress(file){
         if (data.length < 620000) break;
         max = Math.round(max * 0.78); q = Math.max(0.5, q - 0.1);
       }
-      if (data.length > 650000){ err("prodErr", "الصورة كبيرة أوي — جرب صورة أصغر أو أوضح"); return; }
-      photoData = data;
-      const pk = $("picker");
-      pk.classList.add("has");
-      pk.querySelector("img").src = data;
-      err("prodErr", "");
-      renderPreview();
+      if (data.length > 420000){ err("prodErr", "الصورة كبيرة أوي — جرب صورة أصغر أو أوضح"); resolve(""); return; }
+      resolve(data);
     };
-    im.onerror = () => err("prodErr", "الصورة مش مقروءة");
+    im.onerror = () => { err("prodErr", "الصورة مش مقروءة"); resolve(""); };
     im.src = fr.result;
   };
   fr.readAsDataURL(file);
+  });
+}
+
+function renderPhotos(){
+  const pk = $("picker");
+  if (photos.length){ pk.classList.add("has"); pk.querySelector("img").src = photos[0]; }
+  else { pk.classList.remove("has"); pk.querySelector("img").removeAttribute("src"); }
+  const box = $("thumbs");
+  if (!box) return;
+  box.innerHTML = "";
+  photos.forEach((src, i) => {
+    const t = document.createElement("div");
+    t.className = "thumb-i";
+    const im = document.createElement("img"); im.src = src; im.alt = "صورة " + (i + 1);
+    const x = document.createElement("button");
+    x.type = "button"; x.className = "thumb-x"; x.textContent = "×";
+    x.setAttribute("aria-label", "امسح الصورة " + (i + 1));
+    x.addEventListener("click", () => { photos.splice(i, 1); renderPhotos(); renderPreview(); });
+    t.appendChild(im); t.appendChild(x);
+    box.appendChild(t);
+  });
+  const hint = document.getElementById("photoHint");
+  if (hint) hint.textContent = photos.length ? photos.length + " صور — أول صورة هي اللي تظهر في المتجر" : "";
 }
 
 function setPhoto(data){
-  photoData = data || "";
-  const pk = $("picker");
-  if (photoData){ pk.classList.add("has"); pk.querySelector("img").src = photoData; }
-  else { pk.classList.remove("has"); pk.querySelector("img").removeAttribute("src"); }
+  photos = data ? [data] : [];
+  renderPhotos();
   renderPreview();
 }
+
 
 function clearForm(){
   editingId = null;
   $("pname").value = ""; $("pprice").value = "";
+  if ($("pold")) $("pold").value = "";
+  if ($("psizes")) $("psizes").value = "";
+  if ($("pcolors")) $("pcolors").value = "";
+  if ($("pstock")) $("pstock").value = "in";
   $("pcat").value = SECTIONS.length ? SECTIONS[0].id : "";
   setPhoto("");
   $("formTitle").textContent = "إضافة منتج";
@@ -860,6 +911,10 @@ function startEdit(p){
   editingId = p.id;
   $("pname").value = p.name || "";
   $("pprice").value = p.price || "";
+  if ($("pold")) $("pold").value = p.oldPrice || "";
+  if ($("psizes")) $("psizes").value = Array.isArray(p.sizes) ? p.sizes.join(", ") : "";
+  if ($("pcolors")) $("pcolors").value = Array.isArray(p.colors) ? p.colors.join("، ") : "";
+  if ($("pstock")) $("pstock").value = p.soldOut ? "out" : "in";
   $("pcat").value = p.category || (SECTIONS.length ? SECTIONS[0].id : "");
   setPhoto(p.image || "");
   $("formTitle").textContent = "تعديل منتج";
@@ -876,7 +931,7 @@ $("saveBtn").addEventListener("click", async () => {
   const price = $("pprice").value.trim();
   const category = $("pcat").value;
   if (!name){ err("prodErr", "اكتب اسم المنتج"); return; }
-  if (!photoData){ err("prodErr", "اختار صورة للمنتج"); return; }
+  if (!photos.length){ err("prodErr", "اختار صورة للمنتج"); return; }
   if (!category){ err("prodErr", "ضيف قسم الأول من إعدادات المتجر"); return; }
   if (!myRole){ err("prodErr", "الحساب ده مش عليه صلاحية"); return; }
   const dup = products.some(p => p.id !== editingId && (p.name || "").trim() === name);
@@ -884,7 +939,14 @@ $("saveBtn").addEventListener("click", async () => {
 
   $("saveBtn").disabled = true;
   err("prodErr", "");
-  const data = { name, price, category, image: photoData };
+  const oldPrice = $("pold").value.replace(/[^0-9]/g, "");
+  const sizes = $("psizes").value.split(",").map(x => x.trim()).filter(Boolean).slice(0, 12);
+  const colors = $("pcolors").value.split(/[,،]/).map(x => x.trim()).filter(Boolean).slice(0, 12);
+  const data = { name, price, category, image: photos[0] || "", images: photos.slice(0, 4) };
+  if (oldPrice && Number(oldPrice) > Number(price || 0)) data.oldPrice = oldPrice;
+  if (sizes.length) data.sizes = sizes; else data.sizes = [];
+  if (colors.length) data.colors = colors; else data.colors = [];
+  data.soldOut = $("pstock") && $("pstock").value === "out";
   try {
     if (editingId){
       await updateDoc(doc(db, "products", editingId), { ...data, updatedAt: serverTimestamp() });
