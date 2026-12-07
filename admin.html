@@ -130,6 +130,13 @@
     opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;transform:translateY(6px);z-index:99}
   .toast.show{opacity:1;transform:translateY(0)}
   .empty{font-size:12.5px;color:var(--muted);text-align:center;padding:18px 8px}
+  .codebox{font-family:"IBM Plex Sans Arabic",monospace;direction:ltr;text-align:center;letter-spacing:.34em;
+    font-size:24px;font-weight:700;color:var(--gold-hi);background:#0d141b;border:1px dashed rgba(217,180,90,.45);
+    border-radius:12px;padding:14px 10px;margin-bottom:10px}
+  .pill{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid var(--line-soft)}
+  .pill.ok{color:#8fe3ad;border-color:rgba(143,227,173,.35)}
+  .pill.used{color:#ffb4b4;border-color:rgba(217,84,84,.35)}
+  .pill.exp{color:var(--muted)}
 
   /* ---------- معاينة المنتج زي ما الزائر هيشوفها ---------- */
   .form-grid{display:grid;grid-template-columns:1fr;gap:16px}
@@ -186,6 +193,9 @@
     <div class="err" id="loginErr"></div>
     <div style="text-align:center;margin-top:6px">
       <button class="linkbtn" id="forgotBtn">نسيت الباسورد؟</button>
+    </div>
+    <div style="text-align:center;margin-top:14px">
+      <a class="linkbtn" href="signup.html">عندك كود دعوة؟ اعمل حساب أدمن</a>
     </div>
     <div class="note" id="forgotMsg"></div>
   </div>
@@ -271,14 +281,25 @@
   <!-- admins (owner) -->
   <section class="panel" id="panel-admins">
     <div class="box">
-      <h2>إضافة أدمن</h2>
-      <p class="hint">الأدمن يقدر يضيف ويعدّل ويمسح منتجات بس. مش بيشوف الإعدادات ولا الأدمنز.</p>
-      <label class="lbl" for="aemail">إيميل الأدمن</label>
-      <input class="inp" id="aemail" type="email" dir="ltr" placeholder="name@example.com">
-      <label class="lbl" for="apass">باسورد مبدئي (6 حروف أو أكتر)</label>
-      <input class="inp" id="apass" type="text" dir="ltr" placeholder="اكتب باسورد وقوله له">
-      <button class="btn" id="addAdmin">إضافة الأدمن</button>
-      <div class="err" id="adminErr"></div>
+      <h2>كود دعوة لأدمن جديد</h2>
+      <p class="hint">اعمل كود وابعته لصاحبك. هو يعمل حسابه بنفسه بإيميله وباسورده — إنت مش هتشوفهم.</p>
+      <button class="btn" id="genInvite">اعمل كود دعوة</button>
+      <div id="inviteBox" style="display:none;margin-top:14px">
+        <div class="codebox" id="inviteCode"></div>
+        <button class="btn ghost" id="copyInvite">انسخ الكود</button>
+        <p class="hint" style="margin-top:12px">
+          ابعتله الكود ومعاه لينك التسجيل:
+          <span style="direction:ltr;display:inline-block;color:var(--gold)">adhamwahid-sudo.github.io/Moza-store-/signup.html</span>
+        </p>
+        <p class="hint">الكود صالح ٧ أيام، ولمرة واحدة بس.</p>
+      </div>
+      <div class="err" id="inviteErr"></div>
+    </div>
+
+    <div class="box">
+      <h2>الأكواد</h2>
+      <p class="hint">حالة كل كود: متاح / اتستخدم / انتهى.</p>
+      <div class="list" id="inviteList"></div>
     </div>
 
     <div class="box">
@@ -453,7 +474,7 @@ onAuthStateChanged(auth, async user => {
   document.querySelectorAll('[data-owner="1"]').forEach(el => {
     el.style.display = myRole === "owner" ? "" : "none";
   });
-  if (myRole === "owner"){ loadSettings(); loadAdmins(); }
+  if (myRole === "owner"){ loadSettings(); loadAdmins(); loadInvites(); }
   startProducts();
 });
 
@@ -687,40 +708,92 @@ async function loadAdmins(){
   }
 }
 
-$("addAdmin").addEventListener("click", async () => {
-  const email = $("aemail").value.trim();
-  const pass  = $("apass").value;
-  if (!email || !pass){ err("adminErr", "اكتب الإيميل والباسورد"); return; }
-  if (pass.length < 6){ err("adminErr", "الباسورد 6 حروف على الأقل"); return; }
-  err("adminErr", "");
-  $("addAdmin").disabled = true;
+/* ---------------- أكواد الدعوة (مالك) ---------------- */
+function makeCode(){
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s = "";
+  for (let i = 0; i < 7; i++) s += A[Math.floor(Math.random() * A.length)];
+  return s;
+}
+
+$("genInvite").addEventListener("click", async () => {
+  err("inviteErr", "");
+  $("genInvite").disabled = true;
   try {
-    const uid = await createAuthUser(email, pass);
-    await setDoc(doc(db, "users", uid), { email, role: "admin", createdAt: serverTimestamp() });
-    $("aemail").value = ""; $("apass").value = "";
-    toast("الأدمن اتضاف");
-    loadAdmins();
+    let code = makeCode();
+    const ref = doc(db, "invites", code);
+    const exists = await getDoc(ref);
+    if (exists.exists()) code = makeCode();
+    await setDoc(doc(db, "invites", code), {
+      code,
+      createdBy: me ? me.email : "",
+      createdAt: serverTimestamp(),
+      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      redeemedBy: null
+    });
+    $("inviteCode").textContent = code;
+    $("inviteBox").style.display = "";
+    toast("الكود جاهز");
+    loadInvites();
   } catch (e) {
     console.error(e);
-    const m = (e && e.message) || "";
-    if (m.includes("EMAIL_EXISTS")) err("adminErr", "الإيميل ده متسجل قبل كده");
-    else if (m.includes("WEAK_PASSWORD")) err("adminErr", "الباسورد ضعيف — 6 حروف على الأقل");
-    else if (m.includes("INVALID_EMAIL")) err("adminErr", "الإيميل مش صح");
-    else err("adminErr", "مش قادر أضيف الأدمن — جرب تاني");
+    err("inviteErr", "مش قادر أعمل كود دلوقتي — جرب تاني");
   } finally {
-    $("addAdmin").disabled = false;
+    $("genInvite").disabled = false;
   }
 });
 
-/* إنشاء حساب الدخول للأدمن من غير ما المالك يخرج من حسابه */
-async function createAuthUser(email, password){
-  const r = await fetch(
-    `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${firebaseConfig.apiKey}`,
-    { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password, returnSecureToken: false }) });
-  const j = await r.json();
-  if (!r.ok) throw new Error((j.error && j.error.message) || "SIGNUP_FAILED");
-  return j.localId;
+$("copyInvite").addEventListener("click", async () => {
+  const code = $("inviteCode").textContent;
+  try { await navigator.clipboard.writeText(code); toast("الكود اتنسخ"); }
+  catch (e) { toast("الكود: " + code); }
+});
+
+async function loadInvites(){
+  const box = $("inviteList");
+  box.innerHTML = '<div class="empty">جاري التحميل…</div>';
+  try {
+    const snap = await getDocs(collection(db, "invites"));
+    const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (b.createdAt && b.createdAt.seconds || 0) - (a.createdAt && a.createdAt.seconds || 0));
+    box.innerHTML = "";
+    if (!rows.length){ box.innerHTML = '<div class="empty">مفيش أكواد لسه</div>'; return; }
+    rows.forEach(inv => {
+      const exp = inv.expiresAt && inv.expiresAt.toDate ? inv.expiresAt.toDate() : null;
+      const dead = exp && exp.getTime() < Date.now();
+      const status = inv.redeemedBy ? "اتستخدم" : (dead ? "انتهى" : "متاح");
+      const cls = inv.redeemedBy ? "used" : (dead ? "exp" : "ok");
+
+      const row = document.createElement("div");
+      row.className = "item";
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const n = document.createElement("div");
+      n.className = "n";
+      n.style.direction = "ltr"; n.style.textAlign = "right";
+      n.textContent = inv.id;
+      const s = document.createElement("div");
+      s.className = "s";
+      s.innerHTML = '<span class="pill ' + cls + '">' + status + '</span>';
+      meta.appendChild(n); meta.appendChild(s);
+      row.appendChild(meta);
+
+      if (!inv.redeemedBy){
+        const del = document.createElement("button");
+        del.className = "icobtn del"; del.title = "الغي الكود"; del.textContent = "🗑";
+        del.addEventListener("click", async () => {
+          if (!confirm("تلغي الكود " + inv.id + "؟")) return;
+          try { await deleteDoc(doc(db, "invites", inv.id)); toast("الكود اتلغى"); loadInvites(); }
+          catch (e) { toast("مش قادر ألغي الكود"); console.error(e); }
+        });
+        row.appendChild(del);
+      }
+      box.appendChild(row);
+    });
+  } catch (e) {
+    console.error(e);
+    box.innerHTML = '<div class="empty">مش قادر أقرأ الأكواد</div>';
+  }
 }
 
 /* أول رسم للمعاينة */

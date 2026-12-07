@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="robots" content="noindex,nofollow">
+<title>MOZA — حساب أدمن جديد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e13;--card:#121a23;--card-2:#16202b;
+    --line:rgba(217,180,90,.22);--line-soft:rgba(255,255,255,.07);
+    --gold:#d9b45a;--gold-hi:#f3d98f;--ink:#eef2f6;--muted:#93a1af;
+    --green:#25d366;--radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(900px 500px at 50% -120px, rgba(217,180,90,.10), transparent 70%), var(--bg);
+    color:var(--ink);
+    font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;line-height:1.7;overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  input{font:inherit}
+  h2{font-family:"Tajawal","IBM Plex Sans Arabic",sans-serif}
+
+  .wrap{max-width:400px;margin:8vh auto 0;padding:0 18px 40px}
+  .card{background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);
+    border-radius:var(--radius);padding:24px 20px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+  .mark{text-align:center;font-family:Georgia,serif;font-size:30px;letter-spacing:.28em;color:var(--gold-hi);margin-bottom:4px}
+  .sub{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:18px;font-weight:500}
+
+  label.lbl{display:block;font-size:12px;font-weight:500;color:var(--muted);margin:12px 0 6px}
+  .inp{width:100%;background:#0d141b;border:1px solid rgba(255,255,255,.12);border-radius:10px;
+    color:var(--ink);padding:11px 12px;font-size:14.5px;outline:none}
+  .inp:focus{border-color:rgba(217,180,90,.55);box-shadow:0 0 0 3px rgba(217,180,90,.10)}
+  .inp::placeholder{color:#66727f}
+  .inp.code{direction:ltr;text-align:center;letter-spacing:.32em;font-weight:700;font-size:17px;text-transform:uppercase}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:linear-gradient(180deg,#2fe374,var(--green));color:#03230f;font-weight:700;
+    font-size:14.5px;padding:12px 16px;border-radius:999px;width:100%;margin-top:16px;
+    box-shadow:0 8px 22px rgba(37,211,102,.18)}
+  .btn[disabled]{opacity:.55;cursor:default}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--gold);box-shadow:none}
+
+  .msg{font-size:12px;text-align:center;margin-top:12px;min-height:16px;line-height:1.8;color:#ff9d9d}
+  .msg.ok{color:#8fe3ad}
+  .hint{font-size:11.5px;color:var(--muted);text-align:center;margin:14px 0 0;line-height:1.9}
+  .linkbtn{font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+  .linkbtn:hover{color:var(--gold)}
+  .done{text-align:center}
+  .done .big{font-size:20px;font-weight:800;color:#8fe3ad;margin:6px 0 10px;font-family:"Tajawal",sans-serif}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="formCard">
+    <div class="mark">MOZA</div>
+    <div class="sub">حساب أدمن جديد — بكود الدعوة</div>
+
+    <label class="lbl" for="code">كود الدعوة</label>
+    <input class="inp code" id="code" dir="ltr" autocomplete="off" spellcheck="false" placeholder="ABC1234">
+
+    <label class="lbl" for="email">إيميلك</label>
+    <input class="inp" id="email" type="email" dir="ltr" autocomplete="username" placeholder="name@example.com">
+
+    <label class="lbl" for="pass">باسورد من اختيارك (6 حروف أو أكتر)</label>
+    <input class="inp" id="pass" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••••">
+
+    <label class="lbl" for="pass2">الباسورد تاني</label>
+    <input class="inp" id="pass2" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••••">
+
+    <button class="btn" id="go">إنشاء الحساب</button>
+    <div class="msg" id="msg"></div>
+    <p class="hint">الكود من صاحب المتجر، وصالح لمرة واحدة بس.</p>
+    <p class="hint"><a class="linkbtn" href="admin.html">عندك حساب؟ ادخل من هنا</a></p>
+  </div>
+
+  <div class="card done" id="doneCard" style="display:none">
+    <div class="mark">MOZA</div>
+    <div class="big">حسابك جاهز ✅</div>
+    <p class="hint" style="margin-bottom:16px">تقدر تدخل دلوقتي بإيميلك والباسورد اللي اخترتهم، وتضيف منتجات المتجر.</p>
+    <a class="btn ghost" href="admin.html">افتح لوحة التحكم</a>
+  </div>
+</div>
+
+<script type="module">
+/* ============================================================
+   MOZA — تسجيل أدمن بكود دعوة
+   الكود بيتحرق أول ما يتستخدم، والحساب بياخد صلاحية أدمن بس.
+   ============================================================ */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, doc, getDoc, updateDoc, setDoc, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD4liLpg7y4bZ3lhkiir2bw-8dEt4ueEK4",
+  authDomain: "moza-store-e3521.firebaseapp.com",
+  projectId: "moza-store-e3521",
+  storageBucket: "moza-store-e3521.firebasestorage.app",
+  messagingSenderId: "986820552065",
+  appId: "1:986820552065:web:024666164bfceef759f480"
+};
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+auth.languageCode = "ar";
+const db   = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+function say(t, ok){ const m = $("msg"); m.textContent = t || ""; m.className = "msg" + (ok ? " ok" : ""); }
+
+$("go").addEventListener("click", async () => {
+  const code  = $("code").value.trim().toUpperCase();
+  const email = $("email").value.trim();
+  const pass  = $("pass").value;
+  const pass2 = $("pass2").value;
+
+  say("");
+  if (!code){ say("اكتب كود الدعوة الأول"); return; }
+  if (!email){ say("اكتب إيميلك"); return; }
+  if (pass.length < 6){ say("الباسورد لازم 6 حروف على الأقل"); return; }
+  if (pass !== pass2){ say("الباسوردين مش زي بعض"); return; }
+
+  $("go").disabled = true;
+  try {
+    /* ١) نتأكد من الكود قبل ما نعمل حساب */
+    const ref = doc(db, "invites", code);
+    let snap;
+    try { snap = await getDoc(ref); }
+    catch (e) { say("مش قادر أتأكد من الكود دلوقتي — جرب تاني"); return; }
+
+    if (!snap.exists()){ say("الكود ده مش موجود — اتأكد منه تاني"); return; }
+    const inv = snap.data();
+    if (inv.redeemedBy){ say("الكود ده اتستخدم قبل كده ومش صالح تاني"); return; }
+    const exp = inv.expiresAt && inv.expiresAt.toDate ? inv.expiresAt.toDate() : null;
+    if (exp && exp.getTime() < Date.now()){ say("الكود ده انتهت صلاحيته — اطلب كود جديد"); return; }
+
+    /* ٢) نعمل الحساب */
+    let cred;
+    try { cred = await createUserWithEmailAndPassword(auth, email, pass); }
+    catch (e) {
+      const c = (e && e.code) || "";
+      if (c.includes("email-already-in-use")) say("الإيميل ده معمول بيه حساب قبل كده");
+      else if (c.includes("invalid-email")) say("الإيميل مش مكتوب صح");
+      else if (c.includes("weak-password")) say("الباسورد ضعيف — 6 حروف على الأقل");
+      else say("مش قادر أعمل الحساب دلوقتي — جرب تاني");
+      return;
+    }
+
+    /* ٣) نحرق الكود */
+    try {
+      await updateDoc(ref, { redeemedBy: cred.user.uid, redeemedAt: serverTimestamp() });
+    } catch (e) {
+      await signOut(auth);
+      say("الكود ده اتاخد من حد تاني في نفس اللحظة — اطلب كود جديد");
+      return;
+    }
+
+    /* ٤) صلاحية أدمن */
+    try {
+      await setDoc(doc(db, "users", cred.user.uid), {
+        email, role: "admin", inviteCode: code, createdAt: serverTimestamp()
+      });
+    } catch (e) {
+      say("الحساب اتعمل بس الصلاحية مش اتظبطت — كلم صاحب المتجر");
+      return;
+    }
+
+    $("formCard").style.display = "none";
+    $("doneCard").style.display = "";
+  } finally {
+    $("go").disabled = false;
+  }
+});
+</script>
+</body>
+</html>
