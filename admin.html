@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<meta name="robots" content="noindex,nofollow">
+<title>MOZA — لوحة التحكم</title>
+<style>
+  :root{
+    --bg:#0a0e13;--card:#121a23;--card-2:#16202b;
+    --line:rgba(217,180,90,.22);--line-soft:rgba(255,255,255,.07);
+    --gold:#d9b45a;--gold-hi:#f3d98f;--ink:#eef2f6;--muted:#93a1af;
+    --green:#25d366;--red:#d95454;--radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 500px at 50% -120px, rgba(217,180,90,.10), transparent 70%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI","Noto Sans Arabic","Tahoma","Arial",sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.6;overflow-x:hidden;
+  }
+  svg{display:block}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  input,select{font:inherit}
+
+  .top{position:sticky;top:0;z-index:40;background:rgba(10,14,19,.86);
+    backdrop-filter:blur(14px);border-bottom:1px solid var(--line-soft)}
+  .top-in{max-width:900px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+  .mono{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--gold);
+    display:grid;place-items:center;flex:0 0 auto;font-family:Georgia,serif;font-size:15px;color:var(--gold-hi)}
+  .brand-name{font-family:Georgia,"Times New Roman",serif;font-size:17px;letter-spacing:4px;color:var(--gold-hi);line-height:1}
+  .brand-sub{font-size:10px;color:var(--muted);margin-top:3px}
+  .who{margin-inline-start:auto;display:flex;align-items:center;gap:8px;min-width:0}
+  .badge{font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 10px;border:1px solid var(--line);color:var(--gold)}
+  .badge.owner{background:rgba(217,180,90,.14)}
+  .mail{font-size:11px;color:var(--muted);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
+  .out{font-size:11.5px;color:var(--muted);border:1px solid var(--line-soft);border-radius:999px;padding:6px 12px}
+  .out:hover{color:#fff;border-color:var(--line)}
+
+  main{max-width:900px;margin:0 auto;padding:18px 16px 60px}
+
+  /* ---------- login ---------- */
+  .login-wrap{max-width:380px;margin:10vh auto 0;padding:0 18px}
+  .login-card{background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);
+    border-radius:var(--radius);padding:24px 20px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+  .login-mark{text-align:center;font-family:Georgia,serif;font-size:30px;letter-spacing:.28em;
+    color:var(--gold-hi);margin-bottom:4px}
+  .login-sub{text-align:center;font-size:12px;color:var(--muted);margin-bottom:20px}
+
+  label.lbl{display:block;font-size:11.5px;color:var(--muted);margin:12px 0 6px}
+  .inp{
+    width:100%;background:#0d141b;border:1px solid rgba(255,255,255,.12);border-radius:10px;
+    color:var(--ink);padding:11px 12px;font-size:14px;outline:none;
+  }
+  .inp:focus{border-color:rgba(217,180,90,.55);box-shadow:0 0 0 3px rgba(217,180,90,.10)}
+  .inp::placeholder{color:#66727f}
+  select.inp{appearance:none;background-image:none}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:linear-gradient(180deg,#2fe374,var(--green));color:#03230f;font-weight:900;
+    font-size:14px;padding:12px 16px;border-radius:999px;width:100%;margin-top:16px;
+    box-shadow:0 8px 22px rgba(37,211,102,.18);
+  }
+  .btn:active{transform:scale(.99)}
+  .btn[disabled]{opacity:.55;cursor:default}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--gold);box-shadow:none;font-weight:800}
+  .btn.small{width:auto;padding:8px 14px;font-size:12.5px;margin:0}
+  .btn.danger{background:transparent;border:1px solid rgba(217,84,84,.5);color:#ff9d9d;box-shadow:none}
+
+  .err{color:#ff9d9d;font-size:12px;margin-top:12px;text-align:center;min-height:16px}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;gap:8px;margin:6px 0 18px;flex-wrap:wrap}
+  .tab{font-size:12.5px;font-weight:700;color:var(--muted);border:1px solid var(--line-soft);
+    border-radius:999px;padding:8px 14px}
+  .tab.on{color:#0a0e13;background:var(--gold);border-color:var(--gold);font-weight:900}
+
+  .panel{display:none}
+  .panel.on{display:block}
+
+  .box{background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px;margin-bottom:18px}
+  .box h2{margin:0 0 4px;font-size:15px;font-weight:800}
+  .box p.hint{margin:0;font-size:11.5px;color:var(--muted)}
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:520px){ .row2{grid-template-columns:1fr} }
+
+  .picker{
+    position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;
+    border:1.5px dashed rgba(217,180,90,.4);background:#0d141b;
+    display:grid;place-items:center;cursor:pointer;margin-bottom:6px;
+  }
+  .picker img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+  .picker.has img{display:block}
+  .picker .ph{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--gold);font-size:12px}
+  .picker.has .ph{display:none}
+
+  .list{display:grid;gap:10px;margin-top:12px}
+  .item{display:flex;align-items:center;gap:12px;background:#0f171f;border:1px solid var(--line-soft);
+    border-radius:12px;padding:9px}
+  .thumb{width:54px;height:54px;border-radius:9px;background:#16202b;flex:0 0 auto;overflow:hidden;
+    display:grid;place-items:center;font-family:Georgia,serif;font-size:11px;color:rgba(217,180,90,.5)}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .meta{min-width:0;flex:1}
+  .meta .n{font-size:13.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .meta .s{font-size:11.5px;color:var(--muted)}
+  .acts{display:flex;gap:6px;flex:0 0 auto}
+  .icobtn{width:32px;height:32px;border-radius:9px;border:1px solid var(--line-soft);
+    display:grid;place-items:center;font-size:13px;color:var(--muted)}
+  .icobtn:hover{color:#fff;border-color:var(--line)}
+  .icobtn.del:hover{color:#ff9d9d;border-color:rgba(217,84,84,.5)}
+
+  .toast{position:fixed;inset-inline:0;bottom:18px;margin:0 auto;width:max-content;max-width:90vw;
+    background:#1d2732;border:1px solid var(--line);color:#ffe9c9;font-size:12.5px;
+    padding:9px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.5);
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;transform:translateY(6px);z-index:99}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .empty{font-size:12.5px;color:var(--muted);text-align:center;padding:18px 8px}
+</style>
+</head>
+<body>
+
+<header class="top" id="topbar" style="display:none">
+  <div class="top-in">
+    <div class="mono">M</div>
+    <div>
+      <div class="brand-name">MOZA</div>
+      <div class="brand-sub">لوحة التحكم</div>
+    </div>
+    <div class="who">
+      <span class="badge" id="roleBadge">أدمن</span>
+      <span class="mail" id="whoMail"></span>
+      <button class="out" id="logout">خروج</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ login ============ -->
+<div class="login-wrap" id="loginView">
+  <div class="login-card">
+    <div class="login-mark">MOZA</div>
+    <div class="login-sub">لوحة التحكم — دخول المسؤولين</div>
+    <label class="lbl" for="email">الإيميل</label>
+    <input class="inp" id="email" type="email" dir="ltr" autocomplete="username" placeholder="name@example.com">
+    <label class="lbl" for="pass">الباسورد</label>
+    <input class="inp" id="pass" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••">
+    <button class="btn" id="loginBtn">دخول</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- ============ app ============ -->
+<main id="appView" style="display:none">
+  <div class="tabs">
+    <button class="tab on" data-tab="products">المنتجات</button>
+    <button class="tab" data-tab="settings" data-owner="1">إعدادات المتجر</button>
+    <button class="tab" data-tab="admins" data-owner="1">الأدمنز</button>
+  </div>
+
+  <!-- products -->
+  <section class="panel on" id="panel-products">
+    <div class="box">
+      <h2 id="formTitle">إضافة منتج</h2>
+      <p class="hint">الصورة والاسم والسعر والقسم — وبس.</p>
+
+      <label class="lbl">صورة المنتج</label>
+      <div class="picker" id="picker">
+        <span class="ph">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.6-2.2h6.8L17 8.5h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.4"/></svg>
+          اضغط لاختيار صورة
+        </span>
+        <img alt="">
+      </div>
+      <input type="file" id="file" accept="image/*" hidden>
+
+      <div class="row2">
+        <div>
+          <label class="lbl" for="pname">اسم المنتج</label>
+          <input class="inp" id="pname" placeholder="مثال: سلسلة فضة">
+        </div>
+        <div>
+          <label class="lbl" for="pprice">السعر (جنيه)</label>
+          <input class="inp" id="pprice" inputmode="numeric" placeholder="مثال: 350">
+        </div>
+      </div>
+
+      <label class="lbl" for="pcat">القسم</label>
+      <select class="inp" id="pcat">
+        <option value="accessories">إكسسوارات</option>
+        <option value="clothes">ملابس</option>
+        <option value="bags">شنط</option>
+      </select>
+
+      <button class="btn" id="saveBtn">حفظ المنتج</button>
+      <button class="btn ghost" id="cancelEdit" style="display:none">إلغاء التعديل</button>
+      <div class="err" id="prodErr"></div>
+    </div>
+
+    <div class="box">
+      <h2>المنتجات المعروضة</h2>
+      <p class="hint">أي تعديل هنا بيظهر على الموقع فورًا.</p>
+      <div class="list" id="prodList"></div>
+    </div>
+  </section>
+
+  <!-- settings (owner) -->
+  <section class="panel" id="panel-settings">
+    <div class="box">
+      <h2>رقم واتساب الطلبات</h2>
+      <p class="hint">الرقم اللي بيتبعت عليه طلبات العملاء من الموقع.</p>
+      <label class="lbl" for="wa">الرقم (بصيغة دولية بدون +)</label>
+      <input class="inp" id="wa" dir="ltr" inputmode="numeric" placeholder="201276840850">
+      <button class="btn" id="waSave">حفظ الرقم</button>
+      <div class="err" id="waErr"></div>
+    </div>
+  </section>
+
+  <!-- admins (owner) -->
+  <section class="panel" id="panel-admins">
+    <div class="box">
+      <h2>إضافة أدمن</h2>
+      <p class="hint">الأدمن يقدر يضيف ويعدّل ويمسح منتجات بس. مش بيشوف الإعدادات ولا الأدمنز.</p>
+      <label class="lbl" for="aemail">إيميل الأدمن</label>
+      <input class="inp" id="aemail" type="email" dir="ltr" placeholder="name@example.com">
+      <label class="lbl" for="apass">باسورد مبدئي (6 حروف أو أكتر)</label>
+      <input class="inp" id="apass" type="text" dir="ltr" placeholder="اكتب باسورد وقوله له">
+      <button class="btn" id="addAdmin">إضافة الأدمن</button>
+      <div class="err" id="adminErr"></div>
+    </div>
+
+    <div class="box">
+      <h2>الأدمنز الحاليين</h2>
+      <div class="list" id="adminList"></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+/* ============================================================
+   MOZA — لوحة التحكم
+   مالك (owner): كل حاجة — منتجات + إعدادات + إدارة الأدمنز.
+   أدمن (admin): منتجات بس.
+   الصلاحيات متطبّقة في قاعدة البيانات نفسها (Firestore rules).
+   ============================================================ */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
+  onSnapshot, query, orderBy, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD4liLpg7y4bZ3lhkiir2bw-8dEt4ueEK4",
+  authDomain: "moza-store-e3521.firebaseapp.com",
+  projectId: "moza-store-e3521",
+  storageBucket: "moza-store-e3521.firebasestorage.app",
+  messagingSenderId: "986820552065",
+  appId: "1:986820552065:web:024666164bfceef759f480"
+};
+
+/* إيميل المالك — لازم يطابق نفس الإيميل في قواعد الحماية */
+const OWNER_EMAIL = "adhamwahid321@gmail.com";
+
+const CATS = { accessories: "إكسسوارات", clothes: "ملابس", bags: "شنط" };
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+const toastEl = $("toast");
+let toastTimer;
+function toast(m){ toastEl.textContent = m; toastEl.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>toastEl.classList.remove("show"), 2600); }
+
+function err(el, m){ $(el).textContent = m || ""; }
+
+let me = null;          // {uid, email}
+let myRole = null;      // 'owner' | 'admin'
+let products = [];
+let editingId = null;
+let photoData = "";
+let unsubProducts = null;
+
+/* ---------------- دخول ---------------- */
+$("loginBtn").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  const pass  = $("pass").value;
+  if (!email || !pass) { err("loginErr", "اكتب الإيميل والباسورد"); return; }
+  $("loginBtn").disabled = true;
+  err("loginErr", "");
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch (e) {
+    err("loginErr", arabicAuthError(e));
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+});
+$("pass").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").click(); });
+
+function arabicAuthError(e){
+  const c = (e && e.code) || "";
+  if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found"))
+    return "الإيميل أو الباسورد غلط";
+  if (c.includes("too-many-requests")) return "محاولات كتير — استنى شوية وجرب تاني";
+  if (c.includes("unauthorized-domain")) return "الدومين مش مسموح في إعدادات فايربيز";
+  if (c.includes("network")) return "النت واقع — جرب تاني";
+  return "مش قادر أدخل دلوقتي — جرب تاني";
+}
+
+$("logout").addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, async user => {
+  if (!user){
+    me = null; myRole = null;
+    $("loginView").style.display = "";
+    $("appView").style.display = "none";
+    $("topbar").style.display = "none";
+    if (unsubProducts){ unsubProducts(); unsubProducts = null; }
+    return;
+  }
+  me = { uid: user.uid, email: user.email || "" };
+  myRole = await loadRole();
+  $("loginView").style.display = "none";
+  $("appView").style.display = "";
+  $("topbar").style.display = "";
+  $("whoMail").textContent = me.email;
+  $("roleBadge").textContent = myRole === "owner" ? "مالك" : "أدمن";
+  $("roleBadge").className = "badge" + (myRole === "owner" ? " owner" : "");
+  document.querySelectorAll('[data-owner="1"]').forEach(el => {
+    el.style.display = myRole === "owner" ? "" : "none";
+  });
+  if (myRole === "owner"){ loadSettings(); loadAdmins(); }
+  startProducts();
+});
+
+async function loadRole(){
+  if (me.email.toLowerCase() === OWNER_EMAIL.toLowerCase()) return "owner";
+  try {
+    const snap = await getDoc(doc(db, "users", me.uid));
+    if (snap.exists() && snap.data().role === "admin") return "admin";
+  } catch (e) { console.error(e); }
+  return null;
+}
+
+/* ---------------- تابات ---------------- */
+document.querySelectorAll(".tab").forEach(t => {
+  t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
+    document.querySelectorAll(".panel").forEach(x => x.classList.remove("on"));
+    t.classList.add("on");
+    $("panel-" + t.dataset.tab).classList.add("on");
+  });
+});
+
+/* ---------------- المنتجات ---------------- */
+function startProducts(){
+  if (unsubProducts) unsubProducts();
+  unsubProducts = onSnapshot(query(collection(db, "products"), orderBy("createdAt", "asc")), snap => {
+    products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderProducts();
+  }, e => { toast("مش قادر أقرأ المنتجات"); console.error(e); });
+}
+
+function renderProducts(){
+  const box = $("prodList");
+  box.innerHTML = "";
+  if (!products.length){
+    box.innerHTML = '<div class="empty">مفيش منتجات لسه — أضف أول منتج من فوق</div>';
+    return;
+  }
+  products.forEach(p => {
+    const row = document.createElement("div");
+    row.className = "item";
+
+    const th = document.createElement("div");
+    th.className = "thumb";
+    if (p.image){ const im = document.createElement("img"); im.src = p.image; im.alt = ""; th.appendChild(im); }
+    else th.textContent = "MOZA";
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const n = document.createElement("div"); n.className = "n"; n.textContent = p.name || "(بدون اسم)";
+    const s = document.createElement("div"); s.className = "s";
+    s.textContent = `${CATS[p.category] || p.category || "—"} · ${p.price ? p.price + " جنيه" : "بدون سعر"}`;
+    meta.appendChild(n); meta.appendChild(s);
+
+    const acts = document.createElement("div");
+    acts.className = "acts";
+    const edit = document.createElement("button");
+    edit.className = "icobtn"; edit.title = "تعديل"; edit.textContent = "✎";
+    edit.addEventListener("click", () => startEdit(p));
+    const del = document.createElement("button");
+    del.className = "icobtn del"; del.title = "مسح"; del.textContent = "🗑";
+    del.addEventListener("click", async () => {
+      if (!confirm("تمسح المنتج ده؟")) return;
+      try { await deleteDoc(doc(db, "products", p.id)); toast("المنتج اتمسح"); }
+      catch (e) { toast("مش قادر أمسح — جرب تاني"); console.error(e); }
+    });
+    acts.appendChild(edit); acts.appendChild(del);
+
+    row.appendChild(th); row.appendChild(meta); row.appendChild(acts);
+    box.appendChild(row);
+  });
+}
+
+$("picker").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", () => {
+  const f = $("file").files && $("file").files[0];
+  if (f) compress(f);
+  $("file").value = "";
+});
+
+function compress(file){
+  if (!file.type.startsWith("image/")){ err("prodErr", "الملف ده مش صورة"); return; }
+  const fr = new FileReader();
+  fr.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      let max = 1000, q = 0.8, data = "";
+      for (let i = 0; i < 4; i++){
+        const scale = Math.min(1, max / Math.max(im.width, im.height));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(im.width * scale));
+        c.height = Math.max(1, Math.round(im.height * scale));
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        data = c.toDataURL("image/jpeg", q);
+        if (data.length < 620000) break;
+        max = Math.round(max * 0.78); q = Math.max(0.5, q - 0.1);
+      }
+      if (data.length > 780000){ err("prodErr", "الصورة كبيرة أوي — جرب صورة تانية"); return; }
+      photoData = data;
+      const pk = $("picker");
+      pk.classList.add("has");
+      pk.querySelector("img").src = data;
+      err("prodErr", "");
+    };
+    im.onerror = () => err("prodErr", "الصورة مش مقروءة");
+    im.src = fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+
+function setPhoto(data){
+  photoData = data || "";
+  const pk = $("picker");
+  if (photoData){ pk.classList.add("has"); pk.querySelector("img").src = photoData; }
+  else { pk.classList.remove("has"); pk.querySelector("img").removeAttribute("src"); }
+}
+
+function clearForm(){
+  editingId = null;
+  $("pname").value = ""; $("pprice").value = ""; $("pcat").value = "accessories";
+  setPhoto("");
+  $("formTitle").textContent = "إضافة منتج";
+  $("saveBtn").textContent = "حفظ المنتج";
+  $("cancelEdit").style.display = "none";
+  err("prodErr", "");
+}
+
+function startEdit(p){
+  editingId = p.id;
+  $("pname").value = p.name || "";
+  $("pprice").value = p.price || "";
+  $("pcat").value = p.category || "accessories";
+  setPhoto(p.image || "");
+  $("formTitle").textContent = "تعديل منتج";
+  $("saveBtn").textContent = "حفظ التعديلات";
+  $("cancelEdit").style.display = "";
+  err("prodErr", "");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("cancelEdit").addEventListener("click", clearForm);
+
+$("saveBtn").addEventListener("click", async () => {
+  const name = $("pname").value.trim();
+  const price = $("pprice").value.trim();
+  const category = $("pcat").value;
+  if (!name){ err("prodErr", "اكتب اسم المنتج"); return; }
+  if (!photoData){ err("prodErr", "اختار صورة للمنتج"); return; }
+  if (!myRole){ err("prodErr", "الحساب ده مش عليه صلاحية"); return; }
+
+  $("saveBtn").disabled = true;
+  err("prodErr", "");
+  const data = { name, price, category, image: photoData };
+  try {
+    if (editingId){
+      await updateDoc(doc(db, "products", editingId), { ...data, updatedAt: serverTimestamp() });
+      toast("التعديل اتحفظ");
+    } else {
+      await addDoc(collection(db, "products"), { ...data, createdAt: serverTimestamp() });
+      toast("المنتج اتحفظ وظهر على الموقع");
+    }
+    clearForm();
+  } catch (e) {
+    console.error(e);
+    err("prodErr", "مش قادر أحفظ — تأكد إنك داخل بحساب مسؤول");
+  } finally {
+    $("saveBtn").disabled = false;
+  }
+});
+
+/* ---------------- إعدادات المتجر (مالك) ---------------- */
+let unsubSettings = null;
+function loadSettings(){
+  if (unsubSettings) return;
+  unsubSettings = onSnapshot(doc(db, "settings", "store"), snap => {
+    $("wa").value = snap.exists() ? (snap.data().waNumber || "") : "";
+  });
+}
+
+$("waSave").addEventListener("click", async () => {
+  const raw = $("wa").value.replace(/[^0-9]/g, "");
+  if (raw.length < 10){ err("waErr", "الرقم لازم يكون بالصيغة الدولية بدون + — مثال 201276840850"); return; }
+  err("waErr", "");
+  try {
+    await setDoc(doc(db, "settings", "store"), { waNumber: raw, updatedAt: serverTimestamp() }, { merge: true });
+    toast("الرقم اتحفظ");
+  } catch (e) {
+    console.error(e);
+    err("waErr", "مش قادر أحفظ الرقم");
+  }
+});
+
+/* ---------------- الأدمنز (مالك) ---------------- */
+async function loadAdmins(){
+  const box = $("adminList");
+  box.innerHTML = '<div class="empty">جاري التحميل…</div>';
+  try {
+    const snap = await getDocs(collection(db, "users"));
+    const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    box.innerHTML = "";
+    if (!rows.length){ box.innerHTML = '<div class="empty">مفيش أدمنز غيرك</div>'; return; }
+    rows.forEach(u => {
+      const row = document.createElement("div");
+      row.className = "item";
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const n = document.createElement("div"); n.className = "n"; n.textContent = u.email || u.id;
+      const s = document.createElement("div"); s.className = "s";
+      s.textContent = u.role === "owner" ? "مالك" : "أدمن";
+      meta.appendChild(n); meta.appendChild(s);
+      row.appendChild(meta);
+      if (u.role !== "owner"){
+        const del = document.createElement("button");
+        del.className = "icobtn del"; del.title = "شيل الصلاحية"; del.textContent = "🗑";
+        del.addEventListener("click", async () => {
+          if (!confirm("تشيل صلاحية الأدمن من " + (u.email || u.id) + "؟")) return;
+          try { await deleteDoc(doc(db, "users", u.id)); toast("الصلاحية اتشالت"); loadAdmins(); }
+          catch (e) { toast("مش قادر أشيل الصلاحية"); console.error(e); }
+        });
+        row.appendChild(del);
+      }
+      box.appendChild(row);
+    });
+  } catch (e) {
+    console.error(e);
+    box.innerHTML = '<div class="empty">مش قادر أقرأ قائمة الأدمنز</div>';
+  }
+}
+
+$("addAdmin").addEventListener("click", async () => {
+  const email = $("aemail").value.trim();
+  const pass  = $("apass").value;
+  if (!email || !pass){ err("adminErr", "اكتب الإيميل والباسورد"); return; }
+  if (pass.length < 6){ err("adminErr", "الباسورد 6 حروف على الأقل"); return; }
+  err("adminErr", "");
+  $("addAdmin").disabled = true;
+  try {
+    const uid = await createAuthUser(email, pass);
+    await setDoc(doc(db, "users", uid), { email, role: "admin", createdAt: serverTimestamp() });
+    $("aemail").value = ""; $("apass").value = "";
+    toast("الأدمن اتضاف");
+    loadAdmins();
+  } catch (e) {
+    console.error(e);
+    const m = (e && e.message) || "";
+    if (m.includes("EMAIL_EXISTS")) err("adminErr", "الإيميل ده متسجل قبل كده");
+    else if (m.includes("WEAK_PASSWORD")) err("adminErr", "الباسورد ضعيف — 6 حروف على الأقل");
+    else if (m.includes("INVALID_EMAIL")) err("adminErr", "الإيميل مش صح");
+    else err("adminErr", "مش قادر أضيف الأدمن — جرب تاني");
+  } finally {
+    $("addAdmin").disabled = false;
+  }
+});
+
+/* إنشاء حساب الدخول للأدمن من غير ما المالك يخرج من حسابه */
+async function createAuthUser(email, password){
+  const r = await fetch(
+    `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${firebaseConfig.apiKey}`,
+    { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, returnSecureToken: false }) });
+  const j = await r.json();
+  if (!r.ok) throw new Error((j.error && j.error.message) || "SIGNUP_FAILED");
+  return j.localId;
+}
+</script>
+</body>
+</html>

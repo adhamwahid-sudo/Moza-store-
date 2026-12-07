@@ -37,15 +37,6 @@
   a{color:inherit;text-decoration:none}
   button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 
-  /* ---------- note ---------- */
-  .note-bar{
-    background:linear-gradient(90deg,#7a1f1f,#a83232 50%,#7a1f1f);
-    color:#ffecec;text-align:center;font-size:11.5px;font-weight:600;
-    padding:7px 14px;border-bottom:1px solid rgba(255,255,255,.12);
-    letter-spacing:.2px;
-  }
-  .note-bar b{color:#fff}
-
   /* ---------- header ---------- */
   .top{
     position:sticky;top:0;z-index:40;
@@ -88,7 +79,7 @@
   .hero .tag2{font-size:clamp(12.5px,3.2vw,14px);color:var(--muted);margin:6px 0 0}
 
   /* ---------- sections ---------- */
-  main{max-width:1120px;margin:0 auto;padding:6px 16px 10px}
+  main{max-width:1120px;margin:0 auto;padding:6px 16px 10px;min-height:120px}
   .cat{padding-top:26px}
   .cat-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
   .cat-head h2{
@@ -112,53 +103,21 @@
     padding:13px;box-shadow:var(--shadow);display:flex;flex-direction:column;
   }
 
-  /* ---------- photo slot ---------- */
   .frame{
     position:relative;width:100%;aspect-ratio:1/1;border-radius:13px;
     background:radial-gradient(120% 90% at 50% 10%, #1b2532 0%, #121a23 60%, #0c1219 100%);
-    border:1.5px dashed rgba(217,180,90,.38);
+    border:1px solid rgba(217,180,90,.18);
     display:grid;place-items:center;overflow:hidden;
-    transition:border-color .18s,background .18s;
-    padding:0;
   }
-  .frame:hover,.frame:focus-visible{border-color:rgba(217,180,90,.7);background:#16202b;outline:none}
-  .frame .ph{display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--gold)}
-  .frame .ph svg{width:30px;height:30px;opacity:.9}
-  .frame .ph span{font-size:12px;letter-spacing:.3px}
-  .frame .ph small{font-size:10px;color:var(--muted)}
-  .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
-  .frame.has-photo{border-style:solid;border-color:rgba(217,180,90,.30)}
-  .frame.has-photo img{display:block}
-  .frame.has-photo .ph{display:none}
-  .clear-photo{
-    position:absolute;top:7px;left:7px;z-index:3;display:none;
-    width:26px;height:26px;border-radius:50%;
-    background:rgba(10,14,19,.78);border:1px solid rgba(255,255,255,.22);
-    color:#fff;font-size:15px;line-height:1;place-items:center;
+  .frame .empty-mark{
+    font-family:Georgia,"Times New Roman",serif;font-size:26px;letter-spacing:.3em;
+    color:rgba(217,180,90,.35);
   }
-  .frame.has-photo .clear-photo{display:grid}
-  .clear-photo:hover{background:#a83232;border-color:#a83232}
+  .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
-  /* ---------- blank fields ---------- */
-  .field{outline:none;border-radius:6px;transition:background .15s}
-  .field:focus{background:rgba(217,180,90,.09);box-shadow:0 0 0 2px rgba(217,180,90,.22)}
-  .field:empty::before{content:attr(data-ph);color:#7c8a98;font-weight:600}
-
-  .name{
-    margin:14px 0 0;font-size:15.5px;font-weight:800;color:#fff;line-height:1.45;
-    min-height:26px;padding:3px 7px 5px;text-align:right;
-    border-bottom:1.5px dashed rgba(217,180,90,.42);
-  }
-  .price-row{
-    display:flex;align-items:baseline;justify-content:center;gap:8px;
-    margin:14px 0 13px;
-  }
-  .price{
-    font-size:22px;font-weight:900;color:#fff;line-height:1.2;
-    min-width:86px;text-align:center;padding:3px 10px 5px;
-    border-bottom:1.5px dashed rgba(217,180,90,.42);
-  }
-  .price:empty::before{font-size:15px;font-weight:600}
+  .name{margin:14px 0 0;font-size:15.5px;font-weight:800;color:#fff;line-height:1.45;text-align:right}
+  .price-row{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:12px 0 13px}
+  .price{font-size:22px;font-weight:900;color:#fff;line-height:1.2}
   .cur{font-size:12.5px;color:#c2a978;font-weight:700}
 
   .order{
@@ -172,32 +131,26 @@
   .order:active{transform:scale(.985)}
   .order svg{width:17px;height:17px;flex:0 0 auto}
 
+  .msg{
+    text-align:center;color:var(--muted);font-size:13.5px;
+    border:1px dashed rgba(255,255,255,.12);border-radius:14px;
+    padding:26px 18px;background:rgba(255,255,255,.02);margin:26px 0 6px;
+  }
+
   /* ---------- footer ---------- */
   footer{max-width:1120px;margin:34px auto 0;padding:22px 18px 44px;text-align:center;
     border-top:1px solid var(--line-soft)}
   .foot-mark{font-family:Georgia,"Times New Roman",serif;font-size:22px;letter-spacing:8px;
     color:var(--gold-hi);margin-bottom:8px}
   .foot-line{font-size:12px;color:var(--muted);margin:4px 0}
-  .foot-note{
-    margin:16px auto 0;max-width:520px;font-size:11px;line-height:1.9;color:#7f8b98;
-    border:1px dashed rgba(255,255,255,.12);border-radius:10px;padding:10px 14px;
-    background:rgba(255,255,255,.02);
+  .foot-admin{
+    display:inline-block;margin-top:16px;font-size:11px;color:#6f7c89;
+    border:1px solid rgba(255,255,255,.10);border-radius:999px;padding:6px 14px;
   }
-  .foot-note b{color:var(--gold);font-weight:700}
-
-  .toast{
-    position:fixed;inset-inline:0;bottom:18px;margin:0 auto;width:max-content;max-width:90vw;
-    background:#1d2732;border:1px solid var(--line);color:#ffe9c9;
-    font-size:12.5px;padding:9px 16px;border-radius:999px;
-    box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;
-    transition:opacity .2s,transform .2s;transform:translateY(6px);z-index:99;
-  }
-  .toast.show{opacity:1;transform:translateY(0)}
+  .foot-admin:hover{color:var(--gold);border-color:var(--line)}
 </style>
 </head>
 <body>
-
-<div class="note-bar">قالب فاضي — <b>اضغط على أي مربع صورة</b> تضيف صورة للمعاينة، واكتب الاسم والسعر في مكانهم</div>
 
 <header class="top">
   <div class="top-in">
@@ -219,84 +172,56 @@
   <div class="eyebrow">MOZA STORE</div>
   <h1>MOZA</h1>
   <p class="tag">إكسسوارات وملابس</p>
-  <p class="tag2">القالب جاهز — ناقص بس المنتجات والصور</p>
+  <p class="tag2">الطلب على واتساب</p>
 </section>
 
-<main id="sections"></main>
+<main id="sections">
+  <div class="msg" id="loading">جاري التحميل…</div>
+</main>
 
 <footer>
   <div class="foot-mark">MOZA</div>
   <p class="foot-line">للطلب والاستفسار على الواتساب</p>
-  <p class="foot-line" style="color:#c2a978;font-weight:700;direction:ltr">+20 127 684 0850</p>
-  <div class="foot-note">
-    <b>ملاحظة:</b> اللي بتضيفه هنا (صور، أسماء، أسعار) بيتحفظ على المتصفح ده بس للمعاينة، ومش بيتبعت لحد.
-    عشان يظهر في الموقع النهائي للناس، نبعت الصور والأسعار ونحطها في الملف نفسه.
-  </div>
+  <p class="foot-line" style="color:#c2a978;font-weight:700;direction:ltr" id="footNumber">+20 127 684 0850</p>
+  <a class="foot-admin" href="admin.html">إدارة المتجر</a>
 </footer>
 
-<div class="toast" id="toast"></div>
-
-<script>
+<script type="module">
 /* ============================================================
-   MOZA — قالب فاضي
-   كل حاجة بتتظبط من البلوكين اللي تحت.
+   MOZA — صفحة المتجر
+   المنتجات بتتضاف من صفحة الإدارة (admin.html) وبتظهر هنا فورًا.
    ============================================================ */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getFirestore, collection, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
-/* رقم واتساب صاحب المتجر (بدون + وبدون مسافات) */
-const WA_NUMBER = "201276840850"; // <<< عدّل السطر ده بس
+/* إعدادات Firebase — متغيرة من إعدادات المشروع في فايربيز */
+const firebaseConfig = {
+  apiKey: "AIzaSyD4liLpg7y4bZ3lhkiir2bw-8dEt4ueEK4",
+  authDomain: "moza-store-e3521.firebaseapp.com",
+  projectId: "moza-store-e3521",
+  storageBucket: "moza-store-e3521.firebasestorage.app",
+  messagingSenderId: "986820552065",
+  appId: "1:986820552065:web:024666164bfceef759f480"
+};
 
-/* ------------------------------------------------------------
-   ١) الأقسام — غيّر الأسماء من هنا، وزوّد أو امسح زي ما تحب
-   slots = عدد الكروت الفاضية في القسم
-   ------------------------------------------------------------ */
+/* الأقسام — بالترتيب اللي بيظهر في الصفحة */
 const SECTIONS = [
-  { id: "accessories", title: "إكسسوارات", slots: 3 },
-  { id: "clothes",     title: "ملابس",     slots: 3 },
-  { id: "bags",        title: "شنط",       slots: 3 },
+  { id: "accessories", title: "إكسسوارات" },
+  { id: "clothes",     title: "ملابس" },
+  { id: "bags",        title: "شنط" },
 ];
 
-/* ------------------------------------------------------------
-   ٢) المنتجات — كل سطر = كارت في الصفحة
-   photo: سيبه فاضي = مربع صورة فاضي.
-          أو حط مسار/لينك صورة زي "img/ring.jpg" أو "https://..."
-          أو data:image/... (ده اللي بيحصل لما تضيف صورة من المتصفح)
-   name / price: سيبه فاضي = سطر فاضي يتكتب فيه
-   ------------------------------------------------------------ */
-const PRODUCTS = [
-  { section: "accessories", name: "", price: "", photo: "" },
-  { section: "accessories", name: "", price: "", photo: "" },
-  { section: "accessories", name: "", price: "", photo: "" },
-  { section: "clothes",     name: "", price: "", photo: "" },
-  { section: "clothes",     name: "", price: "", photo: "" },
-  { section: "clothes",     name: "", price: "", photo: "" },
-  { section: "bags",        name: "", price: "", photo: "" },
-  { section: "bags",        name: "", price: "", photo: "" },
-  { section: "bags",        name: "", price: "", photo: "" },
-];
+/* رقم واتساب افتراضي — بيتغيّر من صفحة الإدارة > الإعدادات */
+const WA_DEFAULT = "201276840850";
 
-/* ============================================================
-   من هنا لتحت: الكود. مش محتاج تلمسه.
-   ============================================================ */
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
 
-const STORE_KEY = "moza_skeleton_v1";
-const saved = (() => {
-  try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); }
-  catch { return {}; }
-})();
+let WA_NUMBER = WA_DEFAULT;
+let products = [];
+let ready = false;
 
-const toastEl = document.getElementById("toast");
-let toastTimer;
-function toast(msg){
-  toastEl.textContent = msg;
-  toastEl.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
-}
-
-function persist(){
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); }
-  catch { toast("المساحة امتلت — امسح صورة قديمة الأول"); }
-}
+const ICON_WA = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 1.9 3 4.6 4.1 2.3.9 2.8.8 3.3.7.5-.1 1.6-.6 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3Z"/><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>`;
 
 function waLink(name, price){
   const lines = ["أهلاً MOZA 👋"];
@@ -305,170 +230,109 @@ function waLink(name, price){
   return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
-const ICON_CAM = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M4 8.5h3l1.6-2.2h6.8L17 8.5h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z"/>
-  <circle cx="12" cy="13.5" r="3.4"/></svg>`;
-const ICON_WA = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 1.9 3 4.6 4.1 2.3.9 2.8.8 3.3.7.5-.1 1.6-.6 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3Z"/><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>`;
+function topLink(){
+  document.getElementById("topWhats").href =
+    `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("أهلاً MOZA 👋 عايز أستفسر عن المنتجات")}`;
+}
 
-/* ---------- بناء الصفحة ---------- */
 const root = document.getElementById("sections");
-let slotIndex = 0;
 
-SECTIONS.forEach(sec => {
-  const items = PRODUCTS.filter(p => p.section === sec.id);
-  if (!items.length) return;
+function render(){
+  if (!ready) return;
+  root.innerHTML = "";
 
-  const wrap = document.createElement("section");
-  wrap.className = "cat";
-  wrap.innerHTML = `
-    <div class="cat-head">
-      <h2>${sec.title}</h2>
-      <span class="rule"></span>
-      <span class="slots">${items.length} أماكن</span>
-    </div>
-    <div class="grid"></div>`;
-  const grid = wrap.querySelector(".grid");
+  const visible = SECTIONS.filter(sec => products.some(p => p.category === sec.id));
 
-  items.forEach((p, i) => {
-    const id = `slot-${slotIndex++}`;
-    const s = saved[id] || {};
-    const data = { name: s.name ?? p.name, price: s.price ?? p.price, photo: s.photo ?? p.photo };
+  if (!products.length){
+    const m = document.createElement("div");
+    m.className = "msg";
+    m.textContent = "لسه مفيش منتجات معروضة";
+    root.appendChild(m);
+    return;
+  }
 
-    const card = document.createElement("article");
-    card.className = "card";
-    card.innerHTML = `
-      <button class="frame" type="button" aria-label="أضف صورة المنتج">
-        <span class="ph">
-          ${ICON_CAM}
-          <span>أضف صورة</span>
-          <small>اضغط واختار من الموبايل</small>
-        </span>
-        <img alt="" />
-        <span class="clear-photo" role="button" aria-label="امسح الصورة" title="امسح الصورة">×</span>
-      </button>
-      <div class="name field" contenteditable="true" spellcheck="false" data-ph="اسم المنتج" title="اكتب اسم المنتج"></div>
-      <div class="price-row">
-        <span class="price field" contenteditable="true" spellcheck="false" data-ph="السعر" inputmode="numeric" title="اكتب السعر"></span>
-        <span class="cur">جنيه</span>
+  visible.forEach(sec => {
+    const items = products.filter(p => p.category === sec.id);
+    const wrap = document.createElement("section");
+    wrap.className = "cat";
+    wrap.innerHTML = `
+      <div class="cat-head">
+        <h2>${sec.title}</h2>
+        <span class="rule"></span>
+        <span class="slots">${items.length} منتج</span>
       </div>
-      <a class="order" target="_blank" rel="noopener">${ICON_WA} اطلب على واتساب</a>
-    `;
+      <div class="grid"></div>`;
+    const grid = wrap.querySelector(".grid");
 
-    const frame = card.querySelector(".frame");
-    const img   = card.querySelector("img");
-    const nameEl  = card.querySelector(".name");
-    const priceEl = card.querySelector(".price");
-    const orderEl = card.querySelector(".order");
+    items.forEach(p => {
+      const name  = (p.name  || "").trim();
+      const price = (p.price || "").trim();
+      const card = document.createElement("article");
+      card.className = "card";
 
-    // قيمة مبدئية
-    if (data.name)  nameEl.textContent  = data.name;
-    if (data.price) priceEl.textContent = data.price;
-    if (data.photo){ img.src = data.photo; frame.classList.add("has-photo"); }
+      const frame = document.createElement("div");
+      frame.className = "frame";
+      if (p.image){
+        const img = document.createElement("img");
+        img.src = p.image;
+        img.alt = name || "منتج";
+        img.loading = "lazy";
+        frame.appendChild(img);
+      } else {
+        const mk = document.createElement("span");
+        mk.className = "empty-mark";
+        mk.textContent = "MOZA";
+        frame.appendChild(mk);
+      }
 
-    const syncLink = () => {
-      orderEl.href = waLink(nameEl.textContent.trim(), priceEl.textContent.trim());
-    };
-    syncLink();
+      const nm = document.createElement("div");
+      nm.className = "name";
+      nm.textContent = name || "منتج";
 
-    /* ---- صورة ---- */
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "image/*";
-    input.hidden = true;
-    card.appendChild(input);
+      const pr = document.createElement("div");
+      pr.className = "price-row";
+      pr.innerHTML = `<span class="price"></span><span class="cur">جنيه</span>`;
+      pr.querySelector(".price").textContent = price || "—";
 
-    function setPhoto(src){
-      data.photo = src;
-      img.src = src;
-      frame.classList.add("has-photo");
-      saved[id] = { ...saved[id], ...data };
-      persist();
-    }
+      const btn = document.createElement("a");
+      btn.className = "order";
+      btn.target = "_blank";
+      btn.rel = "noopener";
+      btn.href = waLink(name, price);
+      btn.innerHTML = `${ICON_WA} اطلب على واتساب`;
 
-    input.addEventListener("change", () => {
-      const file = input.files && input.files[0];
-      if (file) loadPhoto(file);
-      input.value = "";
+      card.appendChild(frame);
+      card.appendChild(nm);
+      card.appendChild(pr);
+      card.appendChild(btn);
+      grid.appendChild(card);
     });
 
-    function loadPhoto(file){
-      if (!file.type.startsWith("image/")) { toast("الملف ده مش صورة"); return; }
-      const fr = new FileReader();
-      fr.onload = () => {
-        const im = new Image();
-        im.onload = () => {
-          const max = 900;
-          const scale = Math.min(1, max / Math.max(im.width, im.height));
-          const c = document.createElement("canvas");
-          c.width  = Math.max(1, Math.round(im.width  * scale));
-          c.height = Math.max(1, Math.round(im.height * scale));
-          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-          setPhoto(c.toDataURL("image/jpeg", .85));
-          toast("الصورة اتحفظت للمعاينة");
-        };
-        im.src = fr.result;
-      };
-      fr.readAsDataURL(file);
-    }
-
-    frame.addEventListener("click", e => {
-      if (e.target.closest(".clear-photo")) return;
-      input.click();
-    });
-    card.querySelector(".clear-photo").addEventListener("click", e => {
-      e.stopPropagation();
-      data.photo = "";
-      img.removeAttribute("src");
-      frame.classList.remove("has-photo");
-      saved[id] = { ...saved[id], photo: "" };
-      persist();
-    });
-
-    // سحب وإفلات على الكمبيوتر
-    ["dragenter","dragover"].forEach(ev => frame.addEventListener(ev, e => {
-      e.preventDefault(); frame.style.borderColor = "rgba(217,180,90,.85)";
-    }));
-    ["dragleave","drop"].forEach(ev => frame.addEventListener(ev, e => {
-      e.preventDefault(); frame.style.borderColor = "";
-    }));
-    frame.addEventListener("drop", e => {
-      const f = e.dataTransfer && e.dataTransfer.files[0];
-      if (f) loadPhoto(f);
-    });
-
-    /* ---- اسم وسعر ---- */
-    function bindField(el, key){
-      el.addEventListener("input", () => {
-        saved[id] = { ...saved[id], [key]: el.textContent };
-        persist();
-        syncLink();
-      });
-      el.addEventListener("keydown", e => {
-        if (e.key === "Enter") { e.preventDefault(); el.blur(); }
-      });
-      el.addEventListener("blur", () => {
-        // شيل السطور الزيادة لو المستخدم ضغط Enter
-        const clean = el.textContent.replace(/\s+/g, " ").trim();
-        if (clean !== el.textContent) el.textContent = clean;
-        saved[id] = { ...saved[id], [key]: clean };
-        persist();
-        syncLink();
-      });
-    }
-    bindField(nameEl, "name");
-    bindField(priceEl, "price");
-
-    orderEl.addEventListener("click", syncLink);
-
-    grid.appendChild(card);
+    root.appendChild(wrap);
   });
+}
 
-  root.appendChild(wrap);
+/* إعدادات المتجر (رقم الواتساب) */
+onSnapshot(doc(db, "settings", "store"), snap => {
+  const v = snap.exists() ? (snap.data().waNumber || "").replace(/[^0-9]/g, "") : "";
+  WA_NUMBER = v || WA_DEFAULT;
+  document.getElementById("footNumber").textContent = "+" + WA_NUMBER.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3 $4");
+  topLink();
+  render();
+}, () => { topLink(); });
+
+/* المنتجات */
+onSnapshot(query(collection(db, "products"), orderBy("createdAt", "asc")), snap => {
+  products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  ready = true;
+  render();
+}, err => {
+  ready = true;
+  root.innerHTML = '<div class="msg">مش قادر أحمل المنتجات دلوقتي — جرّب تحديث الصفحة</div>';
+  console.error(err);
 });
 
-/* زر الواتساب فوق */
-document.getElementById("topWhats").href =
-  `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("أهلاً MOZA 👋 عايز أستفسر عن المنتجات")}`;
+topLink();
 </script>
 </body>
 </html>
