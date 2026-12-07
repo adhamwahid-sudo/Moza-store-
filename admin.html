@@ -629,7 +629,7 @@ onAuthStateChanged(auth, async user => {
   $("topbar").style.display = "";
   $("whoMail").textContent = me.email;
   $("noRole").style.display = myRole ? "none" : "";
-  $("roleBadge").textContent = myRole === "owner" ? "مالك" : "أدمن";
+  $("roleBadge").textContent = myRole === "owner" ? "مالك" : (myRole === "admin" ? "أدمن" : "بدون صلاحية");
   $("roleBadge").className = "badge" + (myRole === "owner" ? " owner" : "");
   document.querySelectorAll('[data-owner="1"]').forEach(el => {
     el.style.display = myRole === "owner" ? "" : "none";
