@@ -743,7 +743,7 @@ onSnapshot(doc(db, "settings", "store"), snap => {
 }, () => { setLinks(); });
 
 onSnapshot(query(collection(db, "products"), orderBy("createdAt", "asc")), snap => {
-  products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  products = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.kind !== "note");
   ready = true;
   renderFilters();
   render();

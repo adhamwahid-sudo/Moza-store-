@@ -349,6 +349,19 @@
     padding:10px 14px;margin:0 0 14px;font-size:12.5px;color:var(--muted);line-height:1.6}
   .acc-bar .btn{flex:0 0 auto}
   html[data-theme="light"] .acc-bar{background:rgba(205,165,70,.12);border-color:rgba(150,110,30,.32);color:#5f594f}
+
+  /* ================= ملاحظات الأدمن للمالك ================= */
+  textarea.inp{resize:vertical;min-height:92px;line-height:1.7;font-family:inherit}
+  .note-txt{font-size:13.5px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+  .note-meta{font-size:11.5px;color:var(--muted);margin-top:6px;direction:ltr;text-align:right}
+  .note-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .note-row .btn{margin-top:0}
+  .note-badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:3px 10px;border:1px solid var(--line-soft);color:var(--muted)}
+  .note-badge.ok{color:#8fe3ad;border-color:rgba(37,211,102,.4)}
+  .note-badge.no{color:#ff9d9d;border-color:rgba(217,84,84,.4)}
+  .wa-note{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:800;font-size:12.5px;
+    color:#03230f;background:linear-gradient(180deg,#2fe374,var(--green));border-radius:999px;padding:8px 14px}
+  .wa-note svg{width:15px;height:15px}
 </style>
 </head>
 <body>
@@ -426,10 +439,19 @@
     <button class="tab on" data-tab="products">المنتجات</button>
     <button class="tab" data-tab="settings" data-owner="1">إعدادات المتجر</button>
     <button class="tab" data-tab="admins" data-owner="1">الأدمنز</button>
+    <button class="tab" data-tab="notes" data-owner="1">الملاحظات</button>
   </div>
 
   <!-- products -->
   <section class="panel on" id="panel-products">
+    <div class="box" id="noteBox" style="display:none">
+      <h2>ملاحظتك للمالك</h2>
+      <p class="hint">اكتب أي اقتراح أو شكوى أو حاجة عايزة تتضاف. بتروح لصاحب المتجر وهو اللي يقرر، وهتشوفي ردّه هنا.</p>
+      <textarea class="inp" id="noteText" rows="3" maxlength="600" placeholder="مثال: محتاجة قسم للعروض، أو صورة منتج مش واضحة"></textarea>
+      <button class="btn" id="noteSend" type="button">ابعت الملاحظة</button>
+      <div class="err" id="noteErr"></div>
+      <div class="list" id="myNotes" style="margin-top:12px"></div>
+    </div>
     <div class="box">
       <h2 id="formTitle">إضافة منتج</h2>
       <p class="hint">الصورة والاسم والسعر والقسم — وبس.</p>
@@ -555,6 +577,13 @@
     <div class="box">
       <h2>الأدمنز الحاليين</h2>
       <div class="list" id="adminList"></div>
+    </div>
+  </section>
+  <section class="panel" id="panel-notes">
+    <div class="box">
+      <h2>الملاحظات</h2>
+      <p class="hint">كل اللي الأدمينز بعتوه. وافق أو ارفض، واللي توافق عليه تقدر تبعته لهارومي بضغطة واحدة.</p>
+      <div class="list" id="notesList"></div>
     </div>
   </section>
 </main>
@@ -848,6 +877,9 @@ onAuthStateChanged(auth, async user => {
   document.querySelectorAll('[data-owner="1"]').forEach(el => {
     el.style.display = myRole === "owner" ? "" : "none";
   });
+  const nb = $("noteBox");
+  if (nb) nb.style.display = myRole === "admin" ? "" : "none";
+  if (myRole === "admin") loadMyNotes();
   loadSettings();
   if (myRole === "owner"){ loadAdmins(); loadInvites(); }
   startProducts();
@@ -893,7 +925,7 @@ document.querySelectorAll(".tab").forEach(t => {
 function startProducts(){
   if (unsubProducts) unsubProducts();
   unsubProducts = onSnapshot(query(collection(db, "products"), orderBy("createdAt", "asc")), snap => {
-    products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    products = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.kind !== "note");
     renderProducts();
   }, e => { toast("مش قادر أقرأ المنتجات"); console.error(e); });
 }
@@ -1428,6 +1460,169 @@ async function loadInvites(){
 
 /* أول رسم للمعاينة */
 renderPreview();
+
+/* ---------------- ملاحظات الأدمن للمالك ---------------- */
+const WA_AGENT = "16502846629";
+
+function noteStatusAr(s){
+  if (s === "approved") return "اتوافق عليها";
+  if (s === "rejected") return "اترفضت";
+  return "مستنية رد المالك";
+}
+function noteDate(n){
+  try {
+    const d = n.createdAt && n.createdAt.toDate ? n.createdAt.toDate() : null;
+    return d ? d.toLocaleDateString("ar-EG", { day: "numeric", month: "short" }) : "";
+  } catch (e) { return ""; }
+}
+function waLinkFor(n){
+  const body = "ملاحظة من " + (n.authorEmail || "أدمن") + ":\n" + (n.noteText || "");
+  return "https://wa.me/" + WA_AGENT + "?text=" + encodeURIComponent(body);
+}
+
+async function sendNote(){
+  const ta = $("noteText");
+  const t = (ta.value || "").trim();
+  err("noteErr", "");
+  if (t.length < 3){ err("noteErr", "اكتب الملاحظة الأول"); return; }
+  if (!me){ err("noteErr", "الجلسة اتقطعت — ادخل تاني"); return; }
+  const b = $("noteSend");
+  b.disabled = true;
+  try {
+    await addDoc(collection(db, "products"), {
+      kind: "note",
+      noteText: t.slice(0, 600),
+      authorUid: me.uid,
+      authorEmail: me.email,
+      noteStatus: "pending",
+      createdAt: serverTimestamp()
+    });
+    ta.value = "";
+    toast("الملاحظة وصلت لصاحب المتجر ✅");
+    loadMyNotes();
+  } catch (e) {
+    console.error(e);
+    err("noteErr", "مش قادر أبعت دلوقتي — جرب تاني");
+  } finally {
+    b.disabled = false;
+  }
+}
+$("noteSend").addEventListener("click", sendNote);
+
+async function loadMyNotes(){
+  const box = $("myNotes");
+  if (!box || !me) return;
+  try {
+    const snap = await getDocs(query(collection(db, "products"), where("kind", "==", "note"), where("authorUid", "==", me.uid)));
+    const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
+    box.innerHTML = "";
+    if (!rows.length){ box.innerHTML = '<div class="empty">لسه مبعتش ملاحظات</div>'; return; }
+    rows.slice(0, 10).forEach(n => {
+      const el = document.createElement("div");
+      el.className = "item";
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const tx = document.createElement("div");
+      tx.className = "note-txt";
+      tx.textContent = n.noteText || "";
+      const st = document.createElement("div");
+      st.className = "note-meta";
+      st.textContent = noteStatusAr(n.noteStatus) + (noteDate(n) ? " · " + noteDate(n) : "");
+      meta.appendChild(tx); meta.appendChild(st);
+      el.appendChild(meta);
+      box.appendChild(el);
+    });
+  } catch (e) {
+    console.warn("my notes failed", e);
+  }
+}
+
+async function loadNotes(){
+  const box = $("notesList");
+  if (!box) return;
+  box.innerHTML = '<div class="empty">جاري التحميل…</div>';
+  try {
+    const snap = await getDocs(query(collection(db, "products"), where("kind", "==", "note")));
+    const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
+    const pending = rows.filter(n => (n.noteStatus || "pending") === "pending");
+    const approved = rows.filter(n => n.noteStatus === "approved");
+    const rejected = rows.filter(n => n.noteStatus === "rejected");
+    box.innerHTML = "";
+    if (!rows.length){ box.innerHTML = '<div class="empty">مفيش ملاحظات لسه</div>'; return; }
+
+    const card = (n, kind) => {
+      const el = document.createElement("div");
+      el.className = "item";
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const tx = document.createElement("div");
+      tx.className = "note-txt";
+      tx.textContent = n.noteText || "";
+      const info = document.createElement("div");
+      info.className = "note-meta";
+      info.textContent = (n.authorEmail || "أدمن") + (noteDate(n) ? " · " + noteDate(n) : "");
+      meta.appendChild(tx); meta.appendChild(info);
+      el.appendChild(meta);
+
+      const row = document.createElement("div");
+      row.className = "note-row";
+      if (kind === "pending"){
+        const ok = document.createElement("button");
+        ok.className = "btn small"; ok.type = "button"; ok.textContent = "موافقة";
+        ok.addEventListener("click", () => setNoteStatus(n.id, "approved", ok));
+        const no = document.createElement("button");
+        no.className = "btn small ghost"; no.type = "button"; no.textContent = "رفض";
+        no.addEventListener("click", () => setNoteStatus(n.id, "rejected", no));
+        row.appendChild(ok); row.appendChild(no);
+      } else if (kind === "approved"){
+        const badge = document.createElement("span");
+        badge.className = "note-badge ok"; badge.textContent = "اتوافق عليها";
+        const a = document.createElement("a");
+        a.className = "wa-note"; a.href = waLinkFor(n); a.target = "_blank"; a.rel = "noopener";
+        a.innerHTML = ICON_WA + " ابعتها لهارومي على واتساب";
+        row.appendChild(badge); row.appendChild(a);
+      } else {
+        const badge = document.createElement("span");
+        badge.className = "note-badge no"; badge.textContent = "اترفضت";
+        row.appendChild(badge);
+      }
+      el.appendChild(row);
+      return el;
+    };
+
+    if (pending.length){
+      pending.forEach(n => box.appendChild(card(n, "pending")));
+    } else {
+      const e = document.createElement("div");
+      e.className = "empty"; e.textContent = "مفيش ملاحظات مستنية الرد";
+      box.appendChild(e);
+    }
+    approved.forEach(n => box.appendChild(card(n, "approved")));
+    rejected.forEach(n => box.appendChild(card(n, "rejected")));
+  } catch (e) {
+    console.error(e);
+    box.innerHTML = '<div class="empty">مش قادر أقرأ الملاحظات دلوقتي — جرب تاني</div>';
+  }
+}
+
+async function setNoteStatus(id, status, btn){
+  if (btn) btn.disabled = true;
+  try {
+    await updateDoc(doc(db, "products", id), {
+      noteStatus: status,
+      reviewedBy: me ? me.email : "",
+      reviewedAt: serverTimestamp()
+    });
+    toast(status === "approved" ? "اتوافق عليها — تقدر تبعتها لهارومي" : "اترفضت");
+    loadNotes();
+  } catch (e) {
+    console.error(e);
+    toast("مش قادر أعدّل الملاحظة دلوقتي — جرب تاني");
+    if (btn) btn.disabled = false;
+  }
+}
 
 /* ---------------- الوضع الليلي / النهاري ---------------- */
 (function(){
