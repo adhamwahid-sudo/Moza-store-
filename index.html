@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>MOZA — إكسسوارات وملابس</title>
+<style>
+  :root{
+    --bg:#0a0e13;
+    --card:#121a23;
+    --card-2:#16202b;
+    --line:rgba(217,180,90,.22);
+    --line-soft:rgba(255,255,255,.07);
+    --gold:#d9b45a;
+    --gold-hi:#f3d98f;
+    --ink:#eef2f6;
+    --muted:#93a1af;
+    --green:#25d366;
+    --radius:18px;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 500px at 50% -120px, rgba(217,180,90,.10), transparent 70%),
+      radial-gradient(700px 400px at 100% 100%, rgba(217,180,90,.05), transparent 70%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI","Noto Sans Arabic","Tahoma","Arial",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  svg{display:block}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+
+  /* ---------- note ---------- */
+  .note-bar{
+    background:linear-gradient(90deg,#7a1f1f,#a83232 50%,#7a1f1f);
+    color:#ffecec;text-align:center;font-size:11.5px;font-weight:600;
+    padding:7px 14px;border-bottom:1px solid rgba(255,255,255,.12);
+    letter-spacing:.2px;
+  }
+  .note-bar b{color:#fff}
+
+  /* ---------- header ---------- */
+  .top{
+    position:sticky;top:0;z-index:40;
+    background:rgba(10,14,19,.82);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .top-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .mono{
+    width:34px;height:34px;border-radius:50%;border:1.5px solid var(--gold);
+    display:grid;place-items:center;flex:0 0 auto;
+    font-family:Georgia,"Times New Roman",serif;font-size:16px;color:var(--gold-hi);
+    box-shadow:0 0 0 3px rgba(217,180,90,.07);
+  }
+  .brand-name{font-family:Georgia,"Times New Roman",serif;font-size:19px;letter-spacing:5px;color:var(--gold-hi);line-height:1}
+  .brand-sub{font-size:10.5px;color:var(--muted);letter-spacing:.4px;margin-top:3px}
+  .top-cta{
+    margin-inline-start:auto;display:inline-flex;align-items:center;gap:7px;
+    background:var(--green);color:#04170c;font-weight:800;font-size:12.5px;
+    padding:9px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(37,211,102,.22);
+  }
+  .top-cta svg{width:15px;height:15px}
+
+  /* ---------- hero ---------- */
+  .hero{max-width:1120px;margin:0 auto;padding:34px 18px 24px;text-align:center;position:relative}
+  .hero::before{content:"";position:absolute;inset:8px 18px auto;height:1px;
+    background:linear-gradient(90deg,transparent,var(--line),transparent)}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:1.5px;
+    color:var(--gold);border:1px solid var(--line);border-radius:999px;
+    padding:5px 13px;margin-bottom:16px;background:rgba(217,180,90,.05);
+  }
+  .hero h1{
+    font-family:Georgia,"Times New Roman",serif;font-weight:400;
+    font-size:clamp(46px,14vw,86px);line-height:.95;letter-spacing:.14em;
+    margin:0;color:var(--gold-hi);text-shadow:0 2px 40px rgba(217,180,90,.22);
+  }
+  .hero .tag{font-size:clamp(14px,3.6vw,17px);color:var(--gold);margin:10px 0 0;font-weight:600}
+  .hero .tag2{font-size:clamp(12.5px,3.2vw,14px);color:var(--muted);margin:6px 0 0}
+
+  /* ---------- sections ---------- */
+  main{max-width:1120px;margin:0 auto;padding:6px 16px 10px}
+  .cat{padding-top:26px}
+  .cat-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .cat-head h2{
+    margin:0;font-size:clamp(17px,4.4vw,21px);font-weight:800;color:#fff;
+    display:flex;align-items:center;gap:9px;white-space:nowrap;
+  }
+  .cat-head h2::before{
+    content:"";width:5px;height:19px;border-radius:3px;
+    background:linear-gradient(180deg,var(--gold-hi),var(--gold));
+  }
+  .cat-head .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+  .cat-head .slots{font-size:11px;color:var(--muted);white-space:nowrap}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:18px}
+  @media(min-width:620px){ .grid{grid-template-columns:repeat(2,1fr)} }
+  @media(min-width:980px){ .grid{grid-template-columns:repeat(3,1fr)} }
+
+  .card{
+    background:linear-gradient(180deg,var(--card-2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:13px;box-shadow:var(--shadow);display:flex;flex-direction:column;
+  }
+
+  /* ---------- photo slot ---------- */
+  .frame{
+    position:relative;width:100%;aspect-ratio:1/1;border-radius:13px;
+    background:radial-gradient(120% 90% at 50% 10%, #1b2532 0%, #121a23 60%, #0c1219 100%);
+    border:1.5px dashed rgba(217,180,90,.38);
+    display:grid;place-items:center;overflow:hidden;
+    transition:border-color .18s,background .18s;
+    padding:0;
+  }
+  .frame:hover,.frame:focus-visible{border-color:rgba(217,180,90,.7);background:#16202b;outline:none}
+  .frame .ph{display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--gold)}
+  .frame .ph svg{width:30px;height:30px;opacity:.9}
+  .frame .ph span{font-size:12px;letter-spacing:.3px}
+  .frame .ph small{font-size:10px;color:var(--muted)}
+  .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+  .frame.has-photo{border-style:solid;border-color:rgba(217,180,90,.30)}
+  .frame.has-photo img{display:block}
+  .frame.has-photo .ph{display:none}
+  .clear-photo{
+    position:absolute;top:7px;left:7px;z-index:3;display:none;
+    width:26px;height:26px;border-radius:50%;
+    background:rgba(10,14,19,.78);border:1px solid rgba(255,255,255,.22);
+    color:#fff;font-size:15px;line-height:1;place-items:center;
+  }
+  .frame.has-photo .clear-photo{display:grid}
+  .clear-photo:hover{background:#a83232;border-color:#a83232}
+
+  /* ---------- blank fields ---------- */
+  .field{outline:none;border-radius:6px;transition:background .15s}
+  .field:focus{background:rgba(217,180,90,.09);box-shadow:0 0 0 2px rgba(217,180,90,.22)}
+  .field:empty::before{content:attr(data-ph);color:#7c8a98;font-weight:600}
+
+  .name{
+    margin:14px 0 0;font-size:15.5px;font-weight:800;color:#fff;line-height:1.45;
+    min-height:26px;padding:3px 7px 5px;text-align:right;
+    border-bottom:1.5px dashed rgba(217,180,90,.42);
+  }
+  .price-row{
+    display:flex;align-items:baseline;justify-content:center;gap:8px;
+    margin:14px 0 13px;
+  }
+  .price{
+    font-size:22px;font-weight:900;color:#fff;line-height:1.2;
+    min-width:86px;text-align:center;padding:3px 10px 5px;
+    border-bottom:1.5px dashed rgba(217,180,90,.42);
+  }
+  .price:empty::before{font-size:15px;font-weight:600}
+  .cur{font-size:12.5px;color:#c2a978;font-weight:700}
+
+  .order{
+    margin-top:auto;display:flex;align-items:center;justify-content:center;gap:9px;
+    width:100%;background:linear-gradient(180deg,#2fe374,var(--green));
+    color:#03230f;font-weight:900;font-size:14px;padding:12px 14px;border-radius:999px;
+    box-shadow:0 8px 22px rgba(37,211,102,.20);
+    transition:filter .16s,box-shadow .16s,transform .16s;
+  }
+  .order:hover{filter:brightness(1.05);box-shadow:0 10px 26px rgba(37,211,102,.30)}
+  .order:active{transform:scale(.985)}
+  .order svg{width:17px;height:17px;flex:0 0 auto}
+
+  /* ---------- footer ---------- */
+  footer{max-width:1120px;margin:34px auto 0;padding:22px 18px 44px;text-align:center;
+    border-top:1px solid var(--line-soft)}
+  .foot-mark{font-family:Georgia,"Times New Roman",serif;font-size:22px;letter-spacing:8px;
+    color:var(--gold-hi);margin-bottom:8px}
+  .foot-line{font-size:12px;color:var(--muted);margin:4px 0}
+  .foot-note{
+    margin:16px auto 0;max-width:520px;font-size:11px;line-height:1.9;color:#7f8b98;
+    border:1px dashed rgba(255,255,255,.12);border-radius:10px;padding:10px 14px;
+    background:rgba(255,255,255,.02);
+  }
+  .foot-note b{color:var(--gold);font-weight:700}
+
+  .toast{
+    position:fixed;inset-inline:0;bottom:18px;margin:0 auto;width:max-content;max-width:90vw;
+    background:#1d2732;border:1px solid var(--line);color:#ffe9c9;
+    font-size:12.5px;padding:9px 16px;border-radius:999px;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;transform:translateY(6px);z-index:99;
+  }
+  .toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="note-bar">قالب فاضي — <b>اضغط على أي مربع صورة</b> تضيف صورة للمعاينة، واكتب الاسم والسعر في مكانهم</div>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="mono">M</div>
+      <div>
+        <div class="brand-name">MOZA</div>
+        <div class="brand-sub">إكسسوارات وملابس</div>
+      </div>
+    </div>
+    <a class="top-cta" id="topWhats" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 1.9 3 4.6 4.1 2.3.9 2.8.8 3.3.7.5-.1 1.6-.6 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3Z"/><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>
+      واتساب
+    </a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">MOZA STORE</div>
+  <h1>MOZA</h1>
+  <p class="tag">إكسسوارات وملابس</p>
+  <p class="tag2">القالب جاهز — ناقص بس المنتجات والصور</p>
+</section>
+
+<main id="sections"></main>
+
+<footer>
+  <div class="foot-mark">MOZA</div>
+  <p class="foot-line">للطلب والاستفسار على الواتساب</p>
+  <p class="foot-line" style="color:#c2a978;font-weight:700;direction:ltr">+20 127 684 0850</p>
+  <div class="foot-note">
+    <b>ملاحظة:</b> اللي بتضيفه هنا (صور، أسماء، أسعار) بيتحفظ على المتصفح ده بس للمعاينة، ومش بيتبعت لحد.
+    عشان يظهر في الموقع النهائي للناس، نبعت الصور والأسعار ونحطها في الملف نفسه.
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   MOZA — قالب فاضي
+   كل حاجة بتتظبط من البلوكين اللي تحت.
+   ============================================================ */
+
+/* رقم واتساب صاحب المتجر (بدون + وبدون مسافات) */
+const WA_NUMBER = "201276840850"; // <<< عدّل السطر ده بس
+
+/* ------------------------------------------------------------
+   ١) الأقسام — غيّر الأسماء من هنا، وزوّد أو امسح زي ما تحب
+   slots = عدد الكروت الفاضية في القسم
+   ------------------------------------------------------------ */
+const SECTIONS = [
+  { id: "accessories", title: "إكسسوارات", slots: 3 },
+  { id: "clothes",     title: "ملابس",     slots: 3 },
+  { id: "bags",        title: "شنط",       slots: 3 },
+];
+
+/* ------------------------------------------------------------
+   ٢) المنتجات — كل سطر = كارت في الصفحة
+   photo: سيبه فاضي = مربع صورة فاضي.
+          أو حط مسار/لينك صورة زي "img/ring.jpg" أو "https://..."
+          أو data:image/... (ده اللي بيحصل لما تضيف صورة من المتصفح)
+   name / price: سيبه فاضي = سطر فاضي يتكتب فيه
+   ------------------------------------------------------------ */
+const PRODUCTS = [
+  { section: "accessories", name: "", price: "", photo: "" },
+  { section: "accessories", name: "", price: "", photo: "" },
+  { section: "accessories", name: "", price: "", photo: "" },
+  { section: "clothes",     name: "", price: "", photo: "" },
+  { section: "clothes",     name: "", price: "", photo: "" },
+  { section: "clothes",     name: "", price: "", photo: "" },
+  { section: "bags",        name: "", price: "", photo: "" },
+  { section: "bags",        name: "", price: "", photo: "" },
+  { section: "bags",        name: "", price: "", photo: "" },
+];
+
+/* ============================================================
+   من هنا لتحت: الكود. مش محتاج تلمسه.
+   ============================================================ */
+
+const STORE_KEY = "moza_skeleton_v1";
+const saved = (() => {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); }
+  catch { return {}; }
+})();
+
+const toastEl = document.getElementById("toast");
+let toastTimer;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+}
+
+function persist(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); }
+  catch { toast("المساحة امتلت — امسح صورة قديمة الأول"); }
+}
+
+function waLink(name, price){
+  const lines = ["أهلاً MOZA 👋"];
+  lines.push(name ? `عايز أطلب: ${name}` : "عايز أستفسر عن منتج");
+  if (price) lines.push(`السعر: ${price} جنيه`);
+  return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
+
+const ICON_CAM = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M4 8.5h3l1.6-2.2h6.8L17 8.5h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z"/>
+  <circle cx="12" cy="13.5" r="3.4"/></svg>`;
+const ICON_WA = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 1.9 3 4.6 4.1 2.3.9 2.8.8 3.3.7.5-.1 1.6-.6 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3Z"/><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>`;
+
+/* ---------- بناء الصفحة ---------- */
+const root = document.getElementById("sections");
+let slotIndex = 0;
+
+SECTIONS.forEach(sec => {
+  const items = PRODUCTS.filter(p => p.section === sec.id);
+  if (!items.length) return;
+
+  const wrap = document.createElement("section");
+  wrap.className = "cat";
+  wrap.innerHTML = `
+    <div class="cat-head">
+      <h2>${sec.title}</h2>
+      <span class="rule"></span>
+      <span class="slots">${items.length} أماكن</span>
+    </div>
+    <div class="grid"></div>`;
+  const grid = wrap.querySelector(".grid");
+
+  items.forEach((p, i) => {
+    const id = `slot-${slotIndex++}`;
+    const s = saved[id] || {};
+    const data = { name: s.name ?? p.name, price: s.price ?? p.price, photo: s.photo ?? p.photo };
+
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <button class="frame" type="button" aria-label="أضف صورة المنتج">
+        <span class="ph">
+          ${ICON_CAM}
+          <span>أضف صورة</span>
+          <small>اضغط واختار من الموبايل</small>
+        </span>
+        <img alt="" />
+        <span class="clear-photo" role="button" aria-label="امسح الصورة" title="امسح الصورة">×</span>
+      </button>
+      <div class="name field" contenteditable="true" spellcheck="false" data-ph="اسم المنتج" title="اكتب اسم المنتج"></div>
+      <div class="price-row">
+        <span class="price field" contenteditable="true" spellcheck="false" data-ph="السعر" inputmode="numeric" title="اكتب السعر"></span>
+        <span class="cur">جنيه</span>
+      </div>
+      <a class="order" target="_blank" rel="noopener">${ICON_WA} اطلب على واتساب</a>
+    `;
+
+    const frame = card.querySelector(".frame");
+    const img   = card.querySelector("img");
+    const nameEl  = card.querySelector(".name");
+    const priceEl = card.querySelector(".price");
+    const orderEl = card.querySelector(".order");
+
+    // قيمة مبدئية
+    if (data.name)  nameEl.textContent  = data.name;
+    if (data.price) priceEl.textContent = data.price;
+    if (data.photo){ img.src = data.photo; frame.classList.add("has-photo"); }
+
+    const syncLink = () => {
+      orderEl.href = waLink(nameEl.textContent.trim(), priceEl.textContent.trim());
+    };
+    syncLink();
+
+    /* ---- صورة ---- */
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.hidden = true;
+    card.appendChild(input);
+
+    function setPhoto(src){
+      data.photo = src;
+      img.src = src;
+      frame.classList.add("has-photo");
+      saved[id] = { ...saved[id], ...data };
+      persist();
+    }
+
+    input.addEventListener("change", () => {
+      const file = input.files && input.files[0];
+      if (file) loadPhoto(file);
+      input.value = "";
+    });
+
+    function loadPhoto(file){
+      if (!file.type.startsWith("image/")) { toast("الملف ده مش صورة"); return; }
+      const fr = new FileReader();
+      fr.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const max = 900;
+          const scale = Math.min(1, max / Math.max(im.width, im.height));
+          const c = document.createElement("canvas");
+          c.width  = Math.max(1, Math.round(im.width  * scale));
+          c.height = Math.max(1, Math.round(im.height * scale));
+          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+          setPhoto(c.toDataURL("image/jpeg", .85));
+          toast("الصورة اتحفظت للمعاينة");
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    }
+
+    frame.addEventListener("click", e => {
+      if (e.target.closest(".clear-photo")) return;
+      input.click();
+    });
+    card.querySelector(".clear-photo").addEventListener("click", e => {
+      e.stopPropagation();
+      data.photo = "";
+      img.removeAttribute("src");
+      frame.classList.remove("has-photo");
+      saved[id] = { ...saved[id], photo: "" };
+      persist();
+    });
+
+    // سحب وإفلات على الكمبيوتر
+    ["dragenter","dragover"].forEach(ev => frame.addEventListener(ev, e => {
+      e.preventDefault(); frame.style.borderColor = "rgba(217,180,90,.85)";
+    }));
+    ["dragleave","drop"].forEach(ev => frame.addEventListener(ev, e => {
+      e.preventDefault(); frame.style.borderColor = "";
+    }));
+    frame.addEventListener("drop", e => {
+      const f = e.dataTransfer && e.dataTransfer.files[0];
+      if (f) loadPhoto(f);
+    });
+
+    /* ---- اسم وسعر ---- */
+    function bindField(el, key){
+      el.addEventListener("input", () => {
+        saved[id] = { ...saved[id], [key]: el.textContent };
+        persist();
+        syncLink();
+      });
+      el.addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); el.blur(); }
+      });
+      el.addEventListener("blur", () => {
+        // شيل السطور الزيادة لو المستخدم ضغط Enter
+        const clean = el.textContent.replace(/\s+/g, " ").trim();
+        if (clean !== el.textContent) el.textContent = clean;
+        saved[id] = { ...saved[id], [key]: clean };
+        persist();
+        syncLink();
+      });
+    }
+    bindField(nameEl, "name");
+    bindField(priceEl, "price");
+
+    orderEl.addEventListener("click", syncLink);
+
+    grid.appendChild(card);
+  });
+
+  root.appendChild(wrap);
+});
+
+/* زر الواتساب فوق */
+document.getElementById("topWhats").href =
+  `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("أهلاً MOZA 👋 عايز أستفسر عن المنتجات")}`;
+</script>
+</body>
+</html>
