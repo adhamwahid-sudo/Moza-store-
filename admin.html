@@ -663,7 +663,8 @@ function renderProducts(){
     meta.className = "meta";
     const n = document.createElement("div"); n.className = "n"; n.textContent = p.name || "(بدون اسم)";
     const s = document.createElement("div"); s.className = "s";
-    s.textContent = `${CATS[p.category] || p.category || "—"} · ${p.price ? p.price + " جنيه" : "بدون سعر"}`;
+    const secName = (SECTIONS.find(x => x.id === p.category) || {}).title || CATS[p.category] || p.category || "بدون قسم";
+    s.textContent = `${secName} · ${p.price ? p.price + " جنيه" : "بدون سعر"}`;
     meta.appendChild(n); meta.appendChild(s);
 
     const acts = document.createElement("div");
