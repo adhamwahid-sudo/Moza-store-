@@ -914,6 +914,7 @@ document.querySelectorAll(".tab").forEach(t => {
   t.addEventListener("click", () => {
     try { localStorage.setItem("moza-tab", t.dataset.tab); } catch (e) {}
     if (t.dataset.tab === "admins" && myRole === "owner"){ loadInvites(); loadAdmins(); }
+    if (t.dataset.tab === "notes" && myRole === "owner"){ loadNotes(); }
     document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
     document.querySelectorAll(".panel").forEach(x => x.classList.remove("on"));
     t.classList.add("on");
@@ -1513,8 +1514,8 @@ async function loadMyNotes(){
   const box = $("myNotes");
   if (!box || !me) return;
   try {
-    const snap = await getDocs(query(collection(db, "products"), where("kind", "==", "note"), where("authorUid", "==", me.uid)));
-    const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+    const snap = await getDocs(query(collection(db, "products"), where("kind", "==", "note")));
+    const rows = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(n => n.authorUid === me.uid)
       .sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
     box.innerHTML = "";
     if (!rows.length){ box.innerHTML = '<div class="empty">لسه مبعتش ملاحظات</div>'; return; }
