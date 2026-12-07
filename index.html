@@ -460,7 +460,7 @@ function emptySection(){
 const filtersEl = document.getElementById("filters");
 
 function renderFilters(){
-  if (!ready || (!products.length && !SECTIONS.length)){ filtersEl.hidden = true; return; }
+  if (!ready || !products.length){ filtersEl.hidden = true; return; }
   if (selected !== "all" && !SECTIONS.some(s => s.id === selected)) selected = "all";
   const chips = [{ id: "all", title: "الكل", n: products.length }].concat(
     SECTIONS.map(s => ({ id: s.id, title: s.title, n: products.filter(p => p.category === s.id).length }))
