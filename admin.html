@@ -445,8 +445,8 @@
   <!-- products -->
   <section class="panel on" id="panel-products">
     <div class="box" id="noteBox" style="display:none">
-      <h2>ملاحظتك للمالك</h2>
-      <p class="hint">اكتب أي اقتراح أو شكوى أو حاجة عايزة تتضاف. بتروح لصاحب المتجر وهو اللي يقرر، وهتشوفي ردّه هنا.</p>
+      <h2 id="noteTitle">ملاحظتك للمالك</h2>
+      <p class="hint" id="noteHint">اكتب أي اقتراح أو شكوى أو حاجة عايزة تتضاف. بتروح لصاحب المتجر وهو اللي يقرر، وهتشوفي ردّه هنا.</p>
       <textarea class="inp" id="noteText" rows="3" maxlength="600" placeholder="مثال: محتاجة قسم للعروض، أو صورة منتج مش واضحة"></textarea>
       <button class="btn" id="noteSend" type="button">ابعت الملاحظة</button>
       <div class="err" id="noteErr"></div>
@@ -878,8 +878,13 @@ onAuthStateChanged(auth, async user => {
     el.style.display = myRole === "owner" ? "" : "none";
   });
   const nb = $("noteBox");
-  if (nb) nb.style.display = myRole === "admin" ? "" : "none";
-  if (myRole === "admin") loadMyNotes();
+  if (nb) nb.style.display = myRole ? "" : "none";
+  const nt = $("noteTitle"), nh = $("noteHint");
+  if (nt) nt.textContent = myRole === "owner" ? "ملاحظة جديدة" : "ملاحظتك للمالك";
+  if (nh) nh.textContent = myRole === "owner"
+    ? "اكتب أي ملاحظة أو اقتراح أو شكوى. هتلاقيها تحت في تاب «الملاحظات» وتقدر توافق عليها أو ترفضها، والموافق تقدر تبعته لهارومي."
+    : "اكتب أي اقتراح أو شكوى أو حاجة عايزة تتضاف. بتروح لصاحب المتجر وهو اللي يقرر، وهتشوفي ردّه هنا.";
+  if (myRole) loadMyNotes();
   loadSettings();
   if (myRole === "owner"){ loadAdmins(); loadInvites(); }
   startProducts();
