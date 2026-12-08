@@ -639,6 +639,13 @@ const auth = getAuth(app);
 auth.languageCode = "ar";   // إيميل استعادة الباسورد ييجي بالعربي
 const db   = getFirestore(app);
 
+/* لينك مباشر من الموقع: admin.html?edit=<id> يفتح المنتج في وضع التعديل،
+   و admin.html?add=1 يفتح فورم الإضافة. */
+const URLQ = new URLSearchParams(location.search);
+const WANT_EDIT = URLQ.get("edit") || "";
+const WANT_ADD  = URLQ.get("add") === "1";
+let editOpened = false;
+
 const $ = id => document.getElementById(id);
 const toastEl = $("toast");
 toastEl.setAttribute("role", "status");
@@ -908,6 +915,12 @@ onAuthStateChanged(auth, async user => {
 
 /* آخر تاب كان مفتوح بيتفتح تاني بعد أي تحديث */
 function restoreTab(){
+  if (WANT_EDIT || WANT_ADD){
+    const p = document.querySelector('.tab[data-tab="products"]');
+    if (p) p.click();
+    if (WANT_ADD) window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
   let want = "";
   try { want = localStorage.getItem("moza-tab") || ""; } catch (e) {}
   const btn = want ? document.querySelector('.tab[data-tab="' + want + '"]') : null;
@@ -948,6 +961,10 @@ function startProducts(){
   unsubProducts = onSnapshot(query(collection(db, "products"), orderBy("createdAt", "asc")), snap => {
     products = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.kind !== "note");
     renderProducts();
+    if (WANT_EDIT && !editOpened){
+      const p = products.find(x => x.id === WANT_EDIT);
+      if (p){ editOpened = true; startEdit(p); }
+    }
   }, e => { toast("مش قادر أقرأ المنتجات"); console.error(e); });
 }
 
