@@ -484,6 +484,36 @@
     .inp,textarea.inp,select.inp{font-size:16px}
     .login-wrap{padding:var(--s5) var(--gut)}
   }
+
+  /* ---------- الأوردرات ---------- */
+  .ord-card{
+    border:1px solid var(--hair);border-radius:var(--r-md);
+    background:var(--surface);padding:var(--s3) var(--s4);
+    display:grid;gap:var(--s2);
+  }
+  .ord-card + .ord-card{margin-top:var(--s2)}
+  .ord-head{display:flex;align-items:center;gap:var(--s2);justify-content:space-between}
+  .ord-name{font-size:14px;font-weight:800;color:var(--ink)}
+  .ord-status{
+    font-size:11px;font-weight:800;padding:3px 10px;border-radius:var(--r-pill);
+    border:1px solid var(--hair);color:var(--muted);background:var(--soft);white-space:nowrap;
+  }
+  .ord-status.st-new{color:#7cc4ff;border-color:rgba(90,170,255,.35);background:rgba(90,170,255,.10)}
+  .ord-status.st-contacted{color:var(--gold-hi);border-color:var(--line-strong);background:rgba(216,180,92,.10)}
+  .ord-status.st-shipped{color:#4ade80;border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.10)}
+  .ord-status.st-cancelled{color:#ff9d9d;border-color:rgba(255,120,120,.35);background:rgba(255,120,120,.10)}
+  .ord-prod{font-size:12.5px;color:var(--ink);font-weight:600}
+  .ord-meta{display:grid;gap:3px}
+  .ord-line{font-size:12.5px;color:var(--muted);text-decoration:none;line-height:1.8}
+  a.ord-line{color:var(--gold-hi);direction:ltr;text-align:right}
+  .ord-note{
+    font-size:12.5px;color:var(--muted);line-height:1.8;
+    border-inline-start:2px solid var(--line-strong);padding-inline-start:var(--s2);
+  }
+  .ord-time{font-size:11px;color:var(--muted);opacity:.85}
+  .ord-acts{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+  .ord-sel{max-width:150px;min-height:38px;font-size:12.5px;padding:0 var(--s2)}
+  @media(max-width:620px){ .tab:last-child{grid-column:1 / -1} }
 </style>
 
 </head>
@@ -561,6 +591,7 @@
   </div>
   <div class="tabs">
     <button class="tab on" data-tab="products">المنتجات</button>
+    <button class="tab" data-tab="orders">الأوردرات</button>
     <button class="tab" data-tab="settings" data-owner="1">إعدادات المتجر</button>
     <button class="tab" data-tab="admins" data-owner="1">الأدمنز</button>
     <button class="tab" data-tab="notes" data-owner="1">الملاحظات</button>
@@ -645,6 +676,14 @@
   </section>
 
   <!-- settings (owner) -->
+  <section class="panel" id="panel-orders">
+    <div class="box">
+      <h2>الأوردرات</h2>
+      <p class="hint">كل أوردر جاي من الموقع، الأحدث فوق. غيّر الحالة وردّ على العميل على واتساب من نفس المكان.</p>
+      <div class="list" id="ordersList"></div>
+    </div>
+  </section>
+
   <section class="panel" id="panel-settings">
     <div class="box">
       <h2>رقم واتساب الطلبات</h2>
@@ -1051,12 +1090,120 @@ async function loadRole(){
   return null;
 }
 
+/* ---------------- الأوردرات ---------------- */
+const ORDER_LABELS = { new: "جديد", contacted: "تم التواصل", shipped: "تم الشحن", cancelled: "ملغي" };
+let unsubOrders = null;
+
+function orderDate(o){
+  const ts = o.createdAt;
+  if (!ts || !ts.seconds) return "";
+  const d = new Date(ts.seconds * 1000);
+  try { return d.toLocaleString("ar-EG", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }); }
+  catch (e) { return d.toISOString().slice(0, 16).replace("T", " "); }
+}
+
+function orderWaLink(o){
+  const digits = String(o.phone || "").replace(/[^\d]/g, "");
+  const intl = digits.startsWith("0") ? "2" + digits : digits;
+  const lines = ["أهلاً " + (o.name || "") + " 👋", "بنأكد أوردرك من MOZA:", (o.productName || "")];
+  if (o.size) lines.push("المقاس: " + o.size);
+  if (o.color) lines.push("اللون: " + o.color);
+  if (o.price) lines.push("السعر: " + o.price + " جنيه");
+  return "https://wa.me/" + intl + "?text=" + encodeURIComponent(lines.join("\n"));
+}
+
+function startOrders(){
+  const box = $("ordersList");
+  if (!box || unsubOrders) return;
+  box.innerHTML = '<div class="empty">جاري التحميل…</div>';
+  unsubOrders = onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), snap => {
+    renderOrders(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+  }, e => {
+    console.error(e);
+    const b = $("ordersList");
+    if (b) b.innerHTML = '<div class="empty">مش قادر أقرأ الأوردرات — راجع صلاحيات قاعدة البيانات</div>';
+  });
+}
+
+function renderOrders(rows){
+  const box = $("ordersList");
+  if (!box) return;
+  box.innerHTML = "";
+  if (!rows.length){
+    box.innerHTML = '<div class="empty">مفيش أوردرات لسه — أول أوردر من الموقع هيظهر هنا</div>';
+    return;
+  }
+  rows.forEach(o => {
+    const el = document.createElement("div");
+    el.className = "ord-card";
+
+    const head = document.createElement("div");
+    head.className = "ord-head";
+    const nm = document.createElement("div");
+    nm.className = "ord-name"; nm.textContent = o.name || "(بدون اسم)";
+    const st = document.createElement("span");
+    st.className = "ord-status st-" + (o.status || "new");
+    st.textContent = ORDER_LABELS[o.status] || "جديد";
+    head.appendChild(nm); head.appendChild(st);
+    el.appendChild(head);
+
+    const prod = document.createElement("div");
+    prod.className = "ord-prod";
+    prod.textContent = [o.productName, o.size ? "مقاس " + o.size : "", o.color ? "لون " + o.color : "", o.price ? o.price + " جنيه" : ""]
+      .filter(Boolean).join(" · ");
+    el.appendChild(prod);
+
+    const meta = document.createElement("div");
+    meta.className = "ord-meta";
+    const phone = document.createElement("a");
+    phone.className = "ord-line";
+    phone.href = "tel:" + String(o.phone || "").replace(/[^\d+]/g, "");
+    phone.textContent = o.phone || "";
+    meta.appendChild(phone);
+    if (o.address){ const ad = document.createElement("div"); ad.className = "ord-line"; ad.textContent = o.address; meta.appendChild(ad); }
+    if (o.note){ const nt = document.createElement("div"); nt.className = "ord-note"; nt.textContent = o.note; meta.appendChild(nt); }
+    const dt = document.createElement("div");
+    dt.className = "ord-time"; dt.textContent = orderDate(o);
+    meta.appendChild(dt);
+    el.appendChild(meta);
+
+    const acts = document.createElement("div");
+    acts.className = "ord-acts";
+    const wa = document.createElement("a");
+    wa.className = "wa-note"; wa.href = orderWaLink(o); wa.target = "_blank"; wa.rel = "noopener";
+    wa.innerHTML = ICON_WA + " رد على واتساب";
+    const sel = document.createElement("select");
+    sel.className = "inp ord-sel";
+    sel.setAttribute("aria-label", "حالة الأوردر");
+    Object.keys(ORDER_LABELS).forEach(k => {
+      const op = document.createElement("option");
+      op.value = k; op.textContent = ORDER_LABELS[k];
+      if ((o.status || "new") === k) op.selected = true;
+      sel.appendChild(op);
+    });
+    sel.addEventListener("change", async () => {
+      sel.disabled = true;
+      try {
+        await updateDoc(doc(db, "orders", o.id), { status: sel.value, updatedAt: serverTimestamp() });
+        toast("اتحفظت الحالة: " + ORDER_LABELS[sel.value]);
+      } catch (e) {
+        console.error(e);
+        toast("مش قادر أحفظ الحالة");
+        sel.value = o.status || "new";
+      } finally { sel.disabled = false; }
+    });
+    acts.appendChild(wa); acts.appendChild(sel);
+    el.appendChild(acts);
+  });
+}
+
 /* ---------------- تابات ---------------- */
 document.querySelectorAll(".tab").forEach(t => {
   t.addEventListener("click", () => {
     try { localStorage.setItem("moza-tab", t.dataset.tab); } catch (e) {}
     if (t.dataset.tab === "admins" && myRole === "owner"){ loadInvites(); loadAdmins(); }
     if (t.dataset.tab === "notes" && myRole === "owner"){ loadNotes(); }
+    if (t.dataset.tab === "orders"){ startOrders(); }
     document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
     document.querySelectorAll(".panel").forEach(x => x.classList.remove("on"));
     t.classList.add("on");
