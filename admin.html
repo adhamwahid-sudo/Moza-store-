@@ -516,6 +516,65 @@
   @media(max-width:620px){ .tabs:has([data-tab="orders"]) [data-tab="orders"]{grid-column:1 / -1} }
 </style>
 
+<style id="visual-motion-pass">
+/* ===== MOZA admin — visual and motion pass (additive) ===== */
+.box{position:relative;isolation:isolate;transition:border-color .25s ease, box-shadow .3s ease}
+.box::before{
+  content:"";position:absolute;inset:0 0 auto 0;height:1px;border-radius:inherit;
+  background:linear-gradient(90deg,transparent,rgba(216,180,92,.55),transparent);
+  opacity:.8;pointer-events:none;
+}
+.box:hover{border-color:var(--line);box-shadow:0 18px 40px -28px rgba(216,180,92,.55),var(--shadow-1)}
+.box h2{letter-spacing:.2px}
+
+.item{transition:transform .22s ease, border-color .22s ease, box-shadow .25s ease, background .22s ease}
+.item:hover{transform:translateY(-1px);border-color:var(--line);box-shadow:0 12px 26px -20px rgba(216,180,92,.6)}
+.item:focus-within{border-color:var(--line-strong);box-shadow:0 0 0 3px rgba(216,180,92,.12)}
+
+.tab{transition:background .2s ease, color .2s ease, box-shadow .25s ease}
+.tab:hover{box-shadow:0 8px 20px -14px rgba(216,180,92,.8)}
+.tab.on{box-shadow:0 10px 24px -16px rgba(216,180,92,.9)}
+
+.btn{transition:transform .18s ease, box-shadow .25s ease, background .2s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px -18px rgba(216,180,92,.85)}
+.btn:active{transform:translateY(0)}
+.btn.ghost:hover{background:var(--soft-2)}
+.btn:focus-visible,.tab:focus-visible,.linkbtn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(216,180,92,.22),0 0 22px -6px rgba(216,180,92,.7)}
+
+.inp,textarea,select{transition:border-color .2s ease, box-shadow .25s ease}
+.inp:focus,textarea:focus,select:focus{outline:none;border-color:var(--line-strong);box-shadow:0 0 0 3px rgba(216,180,92,.13),0 0 20px -8px rgba(216,180,92,.75)}
+
+.pill{transition:transform .2s ease, box-shadow .25s ease}
+.pill:hover{transform:translateY(-1px)}
+
+@media (prefers-reduced-motion: no-preference){
+  .top{animation:topIn .45s ease backwards}
+  .panel.on{animation:panelIn .42s cubic-bezier(.2,.72,.2,1) both}
+  .panel.on .box{animation:boxIn .5s cubic-bezier(.2,.72,.2,1) backwards}
+  .panel.on .box:nth-child(2){animation-delay:.05s}
+  .panel.on .box:nth-child(3){animation-delay:.1s}
+  .panel.on .box:nth-child(4){animation-delay:.15s}
+  .panel.on .box:nth-child(n+5){animation-delay:.2s}
+  .panel.on .item{animation:rowIn .4s ease backwards}
+  .panel.on .item:nth-child(2){animation-delay:.035s}
+  .panel.on .item:nth-child(3){animation-delay:.07s}
+  .panel.on .item:nth-child(4){animation-delay:.105s}
+  .panel.on .item:nth-child(5){animation-delay:.14s}
+  .panel.on .item:nth-child(6){animation-delay:.175s}
+  .panel.on .item:nth-child(n+7){animation-delay:.21s}
+}
+@keyframes topIn{from{opacity:.55}to{opacity:1}}
+@keyframes panelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes boxIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes rowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .box:hover,.item:hover,.btn:hover,.pill:hover{transform:none}
+}
+</style>
+
 </head>
 <body>
 
