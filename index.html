@@ -568,6 +568,11 @@ const WA_DEFAULT = "201276840850";
 /* إيميل المالك — نفس القيمة اللي في admin.html وقواعد الحماية */
 const OWNER_EMAIL = "adhamwahid321@gmail.com";
 
+/* ?view=admin = تلميح من لوحة التحكم إننا فاتحين الموقع عشان نشوفه كأدمن.
+   مجرد تلميح: مش بيمنح أي صلاحية، والأدوات بتظهر لو الحساب اللي داخل
+   فعلاً مالك أو أدمن — زائر مش داخل عمره ما هيشوفها مهما كان اللينك. */
+const VIEW_ADMIN = new URLSearchParams(location.search).get("view") === "admin";
+
 const app  = initializeApp(firebaseConfig);
 const db   = getFirestore(app);
 const auth = getAuth(app);
@@ -943,7 +948,10 @@ function paintAdminUI(){
   const bar = document.getElementById("admBar");
   const fab = document.getElementById("fabAdd");
   const on = !!adminRole;
-  if (bar) bar.hidden = !on;
+  if (bar){
+    bar.hidden = !on;
+    bar.setAttribute("data-view", VIEW_ADMIN ? "admin" : "site");
+  }
   if (fab) fab.hidden = !on;
   if (on){
     const r = document.getElementById("admRole");
