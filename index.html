@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080b10">
-<script>(function(){try{var k="moza-theme",v=localStorage.getItem(k);var t=v||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<script>(function(){try{var k="moza-theme",v=localStorage.getItem(k);var t=v||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t);document.documentElement.classList.add("js-motion");}catch(e){}})();</script>
 <title>MOZA | ملابس وإكسسوارات — الطلب على واتساب</title>
 <meta name="description" content="MOZA — متجر ملابس وإكسسوارات. شوف المنتجات واطلب على واتساب على طول، من غير أي دفع أونلاين.">
 <meta name="keywords" content="MOZA, متجر ملابس, إكسسوارات, ملابس, طلب على واتساب, MOZA store">
@@ -571,6 +571,195 @@
 
   /* موبايل: 16px في الحقول عشان iOS ما يعملش زووم */
   @media(max-width:620px){ .search-inp{font-size:16px} }
+
+  /* ============================================================
+     طبقة الزخرفة والحركة — CSS + SVG خالص، من غير أي مكتبة
+     كل الحركة على transform/opacity عشان تفضل خفيفة على الموبايل
+     ============================================================ */
+
+  /* ---------- الهيرو ---------- */
+  .hero{position:relative;isolation:isolate}
+  .hero::before{
+    content:"";position:absolute;inset:-30px 0 auto;height:min(560px,86vw);z-index:-2;
+    pointer-events:none;
+    background:
+      radial-gradient(58% 52% at 50% 16%, rgba(216,180,92,.22), transparent 72%),
+      radial-gradient(38% 38% at 12% 62%, rgba(216,180,92,.10), transparent 70%),
+      radial-gradient(38% 38% at 88% 62%, rgba(216,180,92,.10), transparent 70%);
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:.55;
+    background-image:
+      linear-gradient(to right, rgba(216,180,92,.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(216,180,92,.055) 1px, transparent 1px);
+    background-size:46px 46px;
+    -webkit-mask-image:radial-gradient(62% 58% at 50% 34%, #000, transparent 76%);
+    mask-image:radial-gradient(62% 58% at 50% 34%, #000, transparent 76%);
+  }
+  .hero-frame{
+    position:absolute;inset-inline:0;top:2px;margin:0 auto;z-index:-1;
+    width:min(580px,96%);height:auto;pointer-events:none;
+    filter:drop-shadow(0 0 18px rgba(216,180,92,.22));
+  }
+  .hero h1{
+    background:linear-gradient(100deg,#b9933f 0%,var(--gold) 14%,#fff4d0 30%,var(--gold-hi) 44%,var(--gold) 58%,#fff7de 74%,#b9933f 92%);
+    background-size:240% 100%;
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    animation:goldFlow 8s linear infinite;
+    filter:drop-shadow(0 8px 26px rgba(216,180,92,.18));
+  }
+  @keyframes goldFlow{from{background-position:0% 50%}to{background-position:240% 50%}}
+
+  .hero .eyebrow{position:relative;overflow:hidden;background:rgba(216,180,92,.05)}
+  .hero .eyebrow::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(100deg,transparent 34%,rgba(255,244,208,.4) 50%,transparent 66%);
+    transform:translateX(-130%);
+    animation:sheen 5.4s ease-in-out infinite;
+  }
+  @keyframes sheen{0%,58%{transform:translateX(-130%)}86%,100%{transform:translateX(130%)}}
+
+  .orn b{box-shadow:0 0 14px rgba(216,180,92,.75);animation:pulseDot 3.4s ease-in-out infinite}
+  @keyframes pulseDot{0%,100%{transform:rotate(45deg) scale(1);opacity:.85}50%{transform:rotate(45deg) scale(1.4);opacity:1}}
+
+  .hero-sparks{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+  .hero-sparks i{
+    position:absolute;width:3px;height:3px;border-radius:50%;
+    background:var(--gold-hi);box-shadow:0 0 10px rgba(242,221,164,.9);
+    opacity:0;animation:sparkFloat 11s ease-in-out infinite;
+  }
+  .hero-sparks i:nth-child(1){inset-inline-start:12%;top:58%;animation-delay:.4s}
+  .hero-sparks i:nth-child(2){inset-inline-start:26%;top:26%;animation-delay:2.6s}
+  .hero-sparks i:nth-child(3){inset-inline-start:48%;top:72%;animation-delay:5.1s}
+  .hero-sparks i:nth-child(4){inset-inline-start:68%;top:34%;animation-delay:1.5s}
+  .hero-sparks i:nth-child(5){inset-inline-start:84%;top:64%;animation-delay:3.8s}
+  .hero-sparks i:nth-child(6){inset-inline-start:38%;top:14%;animation-delay:7s}
+  @keyframes sparkFloat{
+    0%{opacity:0;transform:translate3d(0,10px,0) scale(.7)}
+    18%{opacity:.9}
+    60%{opacity:.45}
+    100%{opacity:0;transform:translate3d(6px,-46px,0) scale(1.1)}
+  }
+
+  /* دخول الهيرو */
+  .js-motion .hero > *{opacity:0;animation:riseIn .9s cubic-bezier(.2,.72,.2,1) both}
+  .js-motion .hero > *:nth-child(1){animation-delay:0s}
+  .js-motion .hero > *:nth-child(2){animation-delay:.1s}
+  .js-motion .hero > h1{animation:riseIn 1s cubic-bezier(.2,.72,.2,1) .18s both,goldFlow 8s linear infinite 1.2s}
+  .js-motion .hero > *:nth-child(4){animation-delay:.34s}
+  .js-motion .hero > *:nth-child(5){animation-delay:.44s}
+  .js-motion .hero > *:nth-child(6){animation-delay:.54s}
+  .js-motion .hero > *:nth-child(7){animation-delay:.6s}
+  @keyframes riseIn{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
+
+  /* ---------- الكروت ---------- */
+  .card{
+    overflow:hidden;
+    box-shadow:0 1px 0 rgba(255,255,255,.03) inset;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+    background:linear-gradient(158deg,rgba(216,180,92,.6),rgba(216,180,92,.04) 34%,rgba(216,180,92,.04) 64%,rgba(216,180,92,.45));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    mask-composite:exclude;
+    opacity:.5;transition:opacity .3s;
+  }
+  .card:hover::before{opacity:1}
+  .card:hover{
+    transform:translateY(-4px);
+    border-color:rgba(216,180,92,.34);
+    box-shadow:0 26px 54px rgba(0,0,0,.5),0 0 34px rgba(216,180,92,.14);
+  }
+  .card::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(105deg,transparent 42%,rgba(255,244,208,.10) 50%,transparent 58%);
+    transform:translateX(-135%);
+    transition:transform .95s cubic-bezier(.2,.72,.2,1);
+  }
+  .card:hover::after{transform:translateX(135%)}
+
+  .frame img{transition:transform .8s cubic-bezier(.2,.72,.2,1),filter .4s}
+  .card:hover .frame img{transform:scale(1.055)}
+  .frame::after{
+    content:"";position:absolute;inset:9px;pointer-events:none;border-radius:calc(var(--r-md) - 4px);
+    background:
+      linear-gradient(90deg,rgba(242,221,164,.55),rgba(242,221,164,.55)) 0 0/16px 1px no-repeat,
+      linear-gradient(180deg,rgba(242,221,164,.55),rgba(242,221,164,.55)) 0 0/1px 16px no-repeat,
+      linear-gradient(270deg,rgba(242,221,164,.55),rgba(242,221,164,.55)) 100% 0/16px 1px no-repeat,
+      linear-gradient(180deg,rgba(242,221,164,.55),rgba(242,221,164,.55)) 100% 0/1px 16px no-repeat,
+      linear-gradient(90deg,rgba(242,221,164,.55),rgba(242,221,164,.55)) 0 100%/16px 1px no-repeat,
+      linear-gradient(0deg,rgba(242,221,164,.55),rgba(242,221,164,.55)) 0 100%/1px 16px no-repeat,
+      linear-gradient(270deg,rgba(242,221,164,.55),rgba(242,221,164,.55)) 100% 100%/16px 1px no-repeat,
+      linear-gradient(0deg,rgba(242,221,164,.55),rgba(242,221,164,.55)) 100% 100%/1px 16px no-repeat;
+    opacity:0;transition:opacity .35s;
+  }
+  .card:hover .frame::after{opacity:1}
+
+  /* ظهور الكروت مع السكرول */
+  .js-motion .card{opacity:0}
+  .js-motion .card.in{animation:cardIn .68s cubic-bezier(.2,.72,.2,1) both;animation-delay:var(--d,0ms)}
+  @keyframes cardIn{from{opacity:0;translate:0 20px}to{opacity:1;translate:0 0}}
+
+  /* ---------- الأزرار والشرائح ---------- */
+  .order{position:relative;overflow:hidden}
+  .order::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(100deg,transparent 38%,rgba(255,255,255,.38) 50%,transparent 62%);
+    transform:translateX(-135%);
+  }
+  .order:hover::after{animation:btnSheen .85s cubic-bezier(.3,.7,.3,1)}
+  @keyframes btnSheen{from{transform:translateX(-135%)}to{transform:translateX(135%)}}
+  .order:focus-visible,.vchip:focus-visible,.chip:focus-visible,.cta:focus-visible{
+    outline:none;box-shadow:0 0 0 3px rgba(216,180,92,.28),0 0 26px rgba(216,180,92,.22);
+  }
+  .vchip{transition:transform .18s,color .18s,border-color .18s,background .18s,box-shadow .2s}
+  .vchip:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.28)}
+  .vchip[aria-pressed="true"]{box-shadow:0 0 0 1px rgba(216,180,92,.45),0 8px 18px rgba(216,180,92,.16)}
+
+  .chip{transition:transform .2s,background .2s,border-color .2s,color .2s,box-shadow .28s}
+  .chip:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(0,0,0,.34),0 0 0 1px rgba(216,180,92,.22)}
+  .chip.on{box-shadow:0 12px 28px rgba(216,180,92,.22),0 0 0 1px rgba(242,221,164,.4)}
+  .chip .n{transition:transform .2s}
+  .chip:hover .n{transform:scale(1.1)}
+
+  .search-inp{transition:border-color .22s,box-shadow .28s,background .22s}
+  .search-inp:focus{
+    border-color:rgba(216,180,92,.45);
+    box-shadow:0 0 0 3px rgba(216,180,92,.12),0 0 28px rgba(216,180,92,.14);
+  }
+
+  .gal-dots i{transition:width .28s cubic-bezier(.2,.72,.2,1),background .28s,box-shadow .28s}
+  .gal-dots i.on{box-shadow:0 0 12px rgba(242,221,164,.9)}
+
+  /* ---------- الشريط العلوي والفوتر ---------- */
+  .top::after{
+    content:"";position:absolute;inset-inline:0;bottom:-1px;height:1px;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(216,180,92,.5),transparent);
+  }
+  .top .brand, .top .mark{filter:drop-shadow(0 0 12px rgba(216,180,92,.28))}
+  .foot-mark{
+    background:linear-gradient(100deg,#b9933f,var(--gold-hi) 42%,#b9933f 78%);
+    background-size:220% 100%;
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    animation:goldFlow 9s linear infinite;
+  }
+  footer::before{
+    content:"";display:block;height:1px;margin:0 auto var(--s6);max-width:var(--maxw);
+    background:linear-gradient(90deg,transparent,rgba(216,180,92,.35),transparent);
+  }
+
+  /* ---------- احترام تقليل الحركة ---------- */
+  @media(prefers-reduced-motion:reduce){
+    .hero h1,.hero .eyebrow::after,.orn b,.hero-sparks i,.foot-mark{animation:none!important}
+    .js-motion .hero > *,.js-motion .card{opacity:1!important;animation:none!important}
+    .js-motion .card{translate:none!important}
+    .card::after,.order::after,.frame::after{display:none}
+    .card:hover,.chip:hover,.vchip:hover{transform:none}
+    .card:hover .frame img{transform:none}
+  }
 </style>
 </head>
 <body>
@@ -613,11 +802,30 @@
 </nav>
 
 <section class="hero">
+  <svg class="hero-frame" viewBox="0 0 600 300" fill="none" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="hf" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#d8b45c" stop-opacity="0"/>
+        <stop offset=".28" stop-color="#d8b45c" stop-opacity=".85"/>
+        <stop offset=".5" stop-color="#fff3d2"/>
+        <stop offset=".72" stop-color="#d8b45c" stop-opacity=".85"/>
+        <stop offset="1" stop-color="#d8b45c" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="M42 296V150a258 200 0 0 1 516 0v146" stroke="url(#hf)" stroke-width="1.1"/>
+    <path d="M64 296V152a236 178 0 0 1 472 0v144" stroke="url(#hf)" stroke-width=".6" opacity=".55"/>
+    <path d="M18 296h72M510 296h72" stroke="url(#hf)" stroke-width="1"/>
+    <path d="M300 18v14M300 268v14" stroke="url(#hf)" stroke-width="1" opacity=".7"/>
+    <circle cx="300" cy="34" r="3" fill="#f2dda4" opacity=".9"/>
+    <circle cx="42" cy="296" r="2.4" fill="#f2dda4" opacity=".75"/>
+    <circle cx="558" cy="296" r="2.4" fill="#f2dda4" opacity=".75"/>
+  </svg>
   <div class="eyebrow">MOZA STORE</div>
   <h1>MOZA</h1>
   <div class="orn"><i></i><b></b><i></i></div>
   <p class="tag">إكسسوارات وملابس</p>
   <p class="tag2">الطلب على واتساب — بدون أي دفع أونلاين</p>
+  <div class="hero-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </section>
 
 <main id="sections" aria-live="polite" aria-busy="true">
@@ -876,6 +1084,24 @@ function showOrderDone(p){
     </div>`;
 }
 
+/* ظهور الكروت مع السكرول — IntersectionObserver، ومن غيره الكروت بتظهر فورًا */
+const REDUCE_MOTION = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const cardIO = (!REDUCE_MOTION && "IntersectionObserver" in window)
+  ? new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add("in");
+        cardIO.unobserve(en.target);
+      });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.05 })
+  : null;
+
+function revealCard(el, i){
+  el.style.setProperty("--d", Math.min(i * 70, 320) + "ms");
+  if (!cardIO){ el.classList.add("in"); return; }
+  cardIO.observe(el);
+}
+
 function buildCard(p, i){
   const name  = (p.name  || "").trim();
   const price = (p.price || "").trim();
@@ -1043,6 +1269,7 @@ function buildCard(p, i){
     card.appendChild(acts);
   }
 
+  revealCard(card, i);
   return card;
 }
 
