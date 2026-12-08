@@ -363,6 +363,76 @@
   }
   .order:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(34,197,94,.24)}
   .order svg{width:18px;height:18px}
+
+  /* ---------- أوردر من الموقع ---------- */
+  .order-2{
+    margin-top:var(--s2);
+    display:flex;align-items:center;justify-content:center;gap:var(--s2);
+    min-height:42px;border-radius:var(--r-md);
+    border:1px solid var(--line-strong);background:rgba(216,180,92,.06);
+    color:var(--gold-hi);font-size:13px;font-weight:800;
+    transition:background .18s,border-color .18s;
+  }
+  .order-2:hover{background:rgba(216,180,92,.14)}
+  .order-2 svg{width:16px;height:16px}
+
+  .sheet{position:fixed;inset:0;z-index:120;display:none}
+  .sheet.open{display:block}
+  .sheet-bg{position:absolute;inset:0;background:rgba(4,7,11,.66);backdrop-filter:blur(3px)}
+  .sheet-card{
+    position:absolute;inset-inline:0;bottom:0;
+    max-height:92vh;overflow:auto;
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-xl) var(--r-xl) 0 0;
+    padding:var(--s5) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom));
+    box-shadow:0 -20px 50px rgba(0,0,0,.45);
+  }
+  @media(min-width:760px){
+    .sheet-card{
+      inset:50% auto auto 50%;transform:translate(-50%,-50%);
+      width:min(480px,calc(100vw - 48px));border-radius:var(--r-xl);
+      max-height:86vh;
+    }
+  }
+  .sheet-x{
+    position:absolute;top:var(--s3);inset-inline-end:var(--s3);
+    width:34px;height:34px;border-radius:var(--r-sm);
+    border:1px solid var(--hair);background:var(--surface);
+    color:var(--muted);font-size:18px;line-height:1;
+    display:grid;place-items:center;
+  }
+  .sheet h3{margin:0 0 var(--s2);font-size:17px;font-weight:800;padding-inline-end:40px}
+  .sheet-sum{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin-bottom:var(--s4)}
+  .sheet-price{font-size:19px;font-weight:800;color:var(--gold-hi)}
+  .sheet-tag{
+    padding:3px 10px;border-radius:var(--r-pill);
+    border:1px solid var(--hair);background:var(--soft);
+    font-size:11.5px;font-weight:700;color:var(--muted);
+  }
+  .oform{display:grid;gap:var(--s3)}
+  .flbl{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
+  .finp{
+    min-height:44px;padding:10px var(--s3);width:100%;
+    border-radius:var(--r-md);border:1px solid var(--hair);
+    background:var(--surface);color:var(--ink);font:inherit;font-size:14px;
+  }
+  .finp:focus{outline:none;border-color:var(--line-strong);box-shadow:0 0 0 3px rgba(216,180,92,.12)}
+  textarea.finp{resize:vertical;min-height:64px}
+  .ferr{
+    margin:0;padding:10px var(--s3);border-radius:var(--r-sm);
+    border:1px solid rgba(255,120,120,.4);background:rgba(255,120,120,.08);
+    color:#ffb3b3;font-size:12.5px;line-height:1.8;
+  }
+  .fhint{margin:0;color:var(--muted);font-size:11.5px;line-height:1.8;text-align:center}
+  .oform .order{margin-top:var(--s1)}
+  .ok-box{display:grid;gap:var(--s3);text-align:center;padding:var(--s3) 0}
+  .ok-ic{
+    width:56px;height:56px;border-radius:50%;margin:0 auto;
+    display:grid;place-items:center;
+    background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4);color:#4ade80;
+  }
+  .ok-box h4{margin:0;font-size:16px;font-weight:800}
+  .ok-box p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.9}
   .soldout .frame img{filter:grayscale(.45) brightness(.82)}
   .sold-badge{
     position:absolute;top:var(--s2);inset-inline-start:var(--s2);
@@ -579,7 +649,7 @@
    ============================================================ */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, onSnapshot, query, orderBy, updateDoc, deleteDoc, serverTimestamp }
+import { getFirestore, collection, doc, getDoc, addDoc, onSnapshot, query, orderBy, updateDoc, deleteDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -666,6 +736,140 @@ function esc(v){
   return String(v == null ? "" : v).replace(/[&<>"']/g, c => (
     { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]
   ));
+}
+
+/* ---------- أوردر من الموقع ---------- */
+const ICON_BAG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`;
+
+let orderCtx = null;
+
+function ensureSheet(){
+  let wrap = document.getElementById("orderSheet");
+  if (wrap) return wrap;
+  wrap = document.createElement("div");
+  wrap.className = "sheet";
+  wrap.id = "orderSheet";
+  wrap.innerHTML = `<div class="sheet-bg" data-close></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <button class="sheet-x" type="button" data-close aria-label="إغلاق">×</button>
+      <div id="sheetBody"></div>
+    </div>`;
+  document.body.appendChild(wrap);
+  wrap.addEventListener("click", e => { if (e.target.closest("[data-close]")) closeOrder(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeOrder(); });
+  return wrap;
+}
+
+function closeOrder(){
+  const wrap = document.getElementById("orderSheet");
+  if (!wrap) return;
+  wrap.classList.remove("open");
+  document.body.style.overflow = "";
+  orderCtx = null;
+}
+
+function openOrder(p, chosen){
+  const wrap = ensureSheet();
+  const name = (p.name || "").trim() || "منتج";
+  const price = Number(p.price) || 0;
+  const sizes = Array.isArray(p.sizes) ? p.sizes.filter(Boolean) : [];
+  const colors = Array.isArray(p.colors) ? p.colors.filter(Boolean) : [];
+  orderCtx = { p, chosen: { size: (chosen && chosen.size) || "", color: (chosen && chosen.color) || "" } };
+  const opts = (list, cur) => [`<option value="">اختار</option>`]
+    .concat(list.map(v => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(v)}</option>`)).join("");
+
+  wrap.querySelector("#sheetBody").innerHTML = `
+    <h3 id="sheetTitle">${esc(name)}</h3>
+    <div class="sheet-sum">
+      <span class="sheet-price">${price ? esc(String(price)) + " جنيه" : "السعر عند التواصل"}</span>
+      <span class="sheet-tag">أوردر من الموقع</span>
+    </div>
+    <form class="oform" id="orderForm" novalidate>
+      ${sizes.length ? `<label class="flbl">المقاس<select class="finp" name="size">${opts(sizes, orderCtx.chosen.size)}</select></label>` : ""}
+      ${colors.length ? `<label class="flbl">اللون<select class="finp" name="color">${opts(colors, orderCtx.chosen.color)}</select></label>` : ""}
+      <label class="flbl">الاسم<input class="finp" name="name" autocomplete="name" maxlength="80" required></label>
+      <label class="flbl">الموبايل<input class="finp" name="phone" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="01xxxxxxxxx" required></label>
+      <label class="flbl">العنوان<input class="finp" name="address" autocomplete="street-address" maxlength="300" required></label>
+      <label class="flbl">ملاحظة (اختياري)<textarea class="finp" name="note" rows="2" maxlength="300"></textarea></label>
+      <p class="ferr" id="orderErr" hidden></p>
+      <button class="order" type="submit">${ICON_BAG} أكد الأوردر</button>
+      <p class="fhint">هنكلمك على نفس الرقم لتأكيد الأوردر.</p>
+    </form>`;
+
+  wrap.querySelector("#orderForm").addEventListener("submit", submitOrder);
+  wrap.classList.add("open");
+  document.body.style.overflow = "hidden";
+  const first = wrap.querySelector('.oform input[name="name"]');
+  if (first) setTimeout(() => first.focus({ preventScroll: true }), 220);
+}
+
+function orderFail(msg){
+  const el = document.getElementById("orderErr");
+  if (!el) return;
+  el.textContent = msg;
+  el.hidden = false;
+}
+
+async function submitOrder(e){
+  e.preventDefault();
+  const form = e.currentTarget;
+  const btn = form.querySelector('button[type="submit"]');
+  const data = new FormData(form);
+  const p = orderCtx ? orderCtx.p : null;
+  if (!p) return;
+  const name = String(data.get("name") || "").trim();
+  const phone = String(data.get("phone") || "").trim();
+  const address = String(data.get("address") || "").trim();
+  const note = String(data.get("note") || "").trim();
+  const size = String(data.get("size") || orderCtx.chosen.size || "").trim();
+  const color = String(data.get("color") || orderCtx.chosen.color || "").trim();
+  const sizes = Array.isArray(p.sizes) ? p.sizes.filter(Boolean) : [];
+  const colors = Array.isArray(p.colors) ? p.colors.filter(Boolean) : [];
+  const digits = phone.replace(/[^\d]/g, "");
+
+  if (name.length < 2) return orderFail("اكتب اسمك بالكامل.");
+  if (digits.length < 8) return orderFail("رقم الموبايل مش مظبوط.");
+  if (address.length < 5) return orderFail("اكتب العنوان بالتفصيل.");
+  if (sizes.length && !size) return orderFail("اختار المقاس الأول.");
+  if (colors.length && !color) return orderFail("اختار اللون الأول.");
+
+  const errEl = document.getElementById("orderErr");
+  if (errEl) errEl.hidden = true;
+  btn.disabled = true;
+  const old = btn.innerHTML;
+  btn.textContent = "بنسجل الأوردر…";
+  try {
+    await addDoc(collection(db, "orders"), {
+      name, phone: digits, address, note,
+      productId: p.id || "",
+      productName: (p.name || "").trim(),
+      price: Number(p.price) || 0,
+      size, color,
+      status: "new",
+      createdAt: serverTimestamp(),
+      source: "storefront"
+    });
+    showOrderDone(p);
+  } catch (err) {
+    console.error(err);
+    btn.disabled = false;
+    btn.innerHTML = old;
+    orderFail("مش قادرين نسجل الأوردر دلوقتي. جرّب تاني، أو اطلب على واتساب من الزرار الأخضر.");
+  }
+}
+
+function showOrderDone(p){
+  const wrap = document.getElementById("orderSheet");
+  if (!wrap) return;
+  const link = waLink((p.name || "").trim(), (p.price || "").trim(), orderCtx ? orderCtx.chosen : {});
+  wrap.querySelector("#sheetBody").innerHTML = `
+    <div class="ok-box">
+      <div class="ok-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <h4>وصلنا أوردرك ✅</h4>
+      <p>هنكلمك على الرقم اللي كتبته لتأكيد التفاصيل. ولو حابب تكلّمنا فورًا، واتساب موجود.</p>
+      <a class="order" target="_blank" rel="noopener" href="${link}">${ICON_WA} كمل على واتساب</a>
+      <button class="order-2" type="button" data-close>تمام، اقفل</button>
+    </div>`;
 }
 
 function buildCard(p, i){
@@ -776,6 +980,15 @@ function buildCard(p, i){
   card.appendChild(pr);
   if (vars) card.appendChild(vars);
   card.appendChild(btn);
+
+  if (!p.soldOut){
+    const ord = document.createElement("button");
+    ord.type = "button";
+    ord.className = "order-2";
+    ord.innerHTML = `${ICON_BAG} أوردر من الموقع`;
+    ord.addEventListener("click", () => openOrder(p, chosen));
+    card.appendChild(ord);
+  }
 
   /* أزرار سريعة — للمالك/الأدمن بس */
   if (adminRole){
