@@ -513,7 +513,7 @@
   .ord-time{font-size:11px;color:var(--muted);opacity:.85}
   .ord-acts{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
   .ord-sel{max-width:150px;min-height:38px;font-size:12.5px;padding:0 var(--s2)}
-  @media(max-width:620px){ .tab:last-child{grid-column:1 / -1} }
+  @media(max-width:620px){ .tabs:has([data-tab="orders"]) [data-tab="orders"]{grid-column:1 / -1} }
 </style>
 
 </head>
@@ -591,10 +591,10 @@
   </div>
   <div class="tabs">
     <button class="tab on" data-tab="products">المنتجات</button>
-    <button class="tab" data-tab="orders">الأوردرات</button>
     <button class="tab" data-tab="settings" data-owner="1">إعدادات المتجر</button>
     <button class="tab" data-tab="admins" data-owner="1">الأدمنز</button>
     <button class="tab" data-tab="notes" data-owner="1">الملاحظات</button>
+    <button class="tab" data-tab="orders">الأوردرات</button>
   </div>
 
   <!-- products -->
@@ -1089,6 +1089,19 @@ async function loadRole(){
   }
   return null;
 }
+
+/* مفتاح الأوردرات — التاب والكود جاهزين، متوقفين لحد ما نقرر نطلقهم.
+   رجّعه بـ true والتاب هيرجع زي ما هو. */
+const ORDERS_ENABLED = false;
+
+function applyOrdersFlag(){
+  if (ORDERS_ENABLED) return;
+  const t = document.querySelector('.tab[data-tab="orders"]');
+  if (t) t.remove();
+  const pnl = document.getElementById("panel-orders");
+  if (pnl) pnl.remove();
+}
+applyOrdersFlag();
 
 /* ---------------- الأوردرات ---------------- */
 const ORDER_LABELS = { new: "جديد", contacted: "تم التواصل", shipped: "تم الشحن", cancelled: "ملغي" };
