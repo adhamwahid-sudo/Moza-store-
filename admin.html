@@ -270,7 +270,7 @@
   @media(max-width:520px){ .row2{grid-template-columns:1fr} }
   .sec-add{display:flex;gap:var(--s2);align-items:center}
   .sec-add .inp{flex:1;min-width:0}
-  .sec-add .btn{flex:0 0 auto;padding:0 var(--s4)}
+  .sec-add .btn{flex:0 0 auto;width:auto;padding:0 var(--s5)}
 
   /* ---------- الأزرار ---------- */
   .btn{
@@ -484,6 +484,7 @@
     .login-wrap{padding:var(--s5) var(--gut)}
   }
 </style>
+
 </head>
 <body>
 
@@ -502,6 +503,7 @@
         <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>
       </button>
       <a class="out" id="viewSite" href="index.html" target="_blank" rel="noopener">شوف الموقع كزائر</a>
+      <a class="out" id="viewSiteAdmin" href="index.html?view=admin" target="_blank" rel="noopener">شوف الموقع كأدمن</a>
       <button class="out" id="logout">خروج</button>
     </div>
   </div>
@@ -744,6 +746,13 @@ const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 auth.languageCode = "ar";   // إيميل استعادة الباسورد ييجي بالعربي
 const db   = getFirestore(app);
+
+/* لينك مباشر من الموقع: admin.html?edit=<id> يفتح المنتج في وضع التعديل،
+   و admin.html?add=1 يفتح فورم الإضافة. */
+const URLQ = new URLSearchParams(location.search);
+const WANT_EDIT = URLQ.get("edit") || "";
+const WANT_ADD  = URLQ.get("add") === "1";
+let editOpened = false;
 
 const $ = id => document.getElementById(id);
 const toastEl = $("toast");
@@ -1014,6 +1023,12 @@ onAuthStateChanged(auth, async user => {
 
 /* آخر تاب كان مفتوح بيتفتح تاني بعد أي تحديث */
 function restoreTab(){
+  if (WANT_EDIT || WANT_ADD){
+    const p = document.querySelector('.tab[data-tab="products"]');
+    if (p) p.click();
+    if (WANT_ADD) window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
   let want = "";
   try { want = localStorage.getItem("moza-tab") || ""; } catch (e) {}
   const btn = want ? document.querySelector('.tab[data-tab="' + want + '"]') : null;
@@ -1054,6 +1069,10 @@ function startProducts(){
   unsubProducts = onSnapshot(query(collection(db, "products"), orderBy("createdAt", "asc")), snap => {
     products = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.kind !== "note");
     renderProducts();
+    if (WANT_EDIT && !editOpened){
+      const p = products.find(x => x.id === WANT_EDIT);
+      if (p){ editOpened = true; startEdit(p); }
+    }
   }, e => { toast("مش قادر أقرأ المنتجات"); console.error(e); });
 }
 
