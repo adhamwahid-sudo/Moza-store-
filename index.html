@@ -760,6 +760,16 @@
     .card:hover,.chip:hover,.vchip:hover{transform:none}
     .card:hover .frame img{transform:none}
   }
+
+  /* ============================================================
+     ترتيب الموبايل: صف البحث والأقسام فوق الهيرو من غير أي تداخل
+     ============================================================ */
+  @media(max-width:759px){
+    .filters{padding-bottom:var(--s3);border-bottom:1px solid var(--hair)}
+    .hero{padding-top:clamp(38px,9vw,50px)}
+    .hero::before{inset:0 0 auto;height:min(520px,84vw)}
+    .hero-frame{top:8px;width:min(540px,92%)}
+  }
 </style>
 </head>
 <body>
