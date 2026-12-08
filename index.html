@@ -194,28 +194,6 @@
     .brand-sub{display:none}
   }
 
-  /* ---------- شريط وضع الإدارة ---------- */
-  .adm-bar{
-    display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;
-    padding:9px max(var(--gut), calc((100% - var(--maxw)) / 2));
-    background:rgba(216,180,92,.09);
-    border-bottom:1px solid var(--line);
-    font-size:12.5px;font-weight:600;color:var(--gold-hi);
-  }
-  .adm-dot{
-    width:7px;height:7px;flex:0 0 auto;border-radius:50%;
-    background:var(--gold);box-shadow:0 0 0 4px rgba(216,180,92,.14);
-  }
-  .adm-bar b{font-weight:800}
-  .adm-link{
-    margin-inline-start:auto;
-    display:inline-flex;align-items:center;min-height:32px;padding:0 var(--s3);
-    border-radius:var(--r-pill);border:1px solid var(--line-strong);
-    background:rgba(216,180,92,.10);color:var(--gold-hi);
-    font-size:12px;font-weight:700;
-  }
-  .adm-link:hover{background:rgba(216,180,92,.2)}
-
   /* ---------- البحث والأقسام ---------- */
   .filters{
     max-width:var(--maxw);margin:0 auto;
@@ -457,23 +435,6 @@
   .gal-dots i{width:6px;height:6px;border-radius:var(--r-pill);background:rgba(255,255,255,.42);transition:width .2s,background .2s}
   .gal-dots i.on{width:16px;background:var(--gold-hi)}
 
-  /* أزرار الإدارة السريعة */
-  .adm-actions{display:flex;gap:var(--s2);margin-top:var(--s3)}
-  .adm-btn{
-    flex:1 1 0;min-height:38px;
-    display:inline-flex;align-items:center;justify-content:center;
-    padding:0 var(--s2);
-    border-radius:var(--r-sm);border:1px dashed var(--line-strong);
-    background:transparent;color:var(--gold-hi);
-    font-size:12px;font-weight:700;text-decoration:none;
-    -webkit-tap-highlight-color:transparent;
-    transition:background .18s,border-color .18s;
-  }
-  .adm-btn:hover{background:rgba(216,180,92,.10);border-style:solid}
-  .adm-btn:disabled{opacity:.5;cursor:default}
-  .adm-btn.del{color:#ff9d9d;border-color:rgba(255,120,120,.45)}
-  .adm-btn.del:hover{background:rgba(255,120,120,.10)}
-
   /* ---------- الحالات الفاضية ---------- */
   .empty-state{
     text-align:center;
@@ -536,32 +497,6 @@
     border-bottom:1px dotted var(--line-strong);padding-bottom:2px;
   }
   .foot-link:hover{color:var(--gold-hi)}
-
-  /* ---------- زرار إضافة منتج + التوست ---------- */
-  .fab{
-    position:fixed;inset-inline-end:var(--s4);
-    bottom:calc(var(--s5) + env(safe-area-inset-bottom));
-    z-index:70;
-    display:inline-flex;align-items:center;justify-content:center;
-    min-height:48px;padding:0 var(--s5);
-    border-radius:var(--r-pill);border:1px solid var(--line-strong);
-    background:var(--btn-gold);color:#241c07;
-    font-family:"Tajawal","IBM Plex Sans Arabic",sans-serif;
-    font-size:14px;font-weight:800;
-    box-shadow:var(--shadow-2);
-  }
-  .toast{
-    position:fixed;inset-inline:0;bottom:calc(84px + env(safe-area-inset-bottom));
-    margin-inline:auto;width:max-content;max-width:88vw;
-    z-index:80;padding:10px 16px;
-    border-radius:var(--r-md);border:1px solid var(--line-strong);
-    background:rgba(7,10,15,.94);color:#fff;
-    font-size:13px;font-weight:600;text-align:center;
-    opacity:0;transform:translateY(8px);
-    transition:opacity .18s ease,transform .18s ease;
-    pointer-events:none;
-  }
-  .toast.show{opacity:1;transform:none}
 
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -794,15 +729,6 @@
   </div>
 </header>
 
-<div class="adm-bar" id="admBar" hidden>
-  <span class="adm-dot" aria-hidden="true"></span>
-  <span>وضع الإدارة — إنت داخل كـ <b id="admRole">مالك</b></span>
-  <a class="adm-link" href="admin.html">لوحة التحكم</a>
-</div>
-
-<a class="fab" id="fabAdd" href="admin.html?add=1" hidden>+ منتج</a>
-<div class="toast" id="sfToast" role="status" aria-live="polite"></div>
-
 <nav class="filters" id="filters" hidden aria-label="أقسام المتجر">
   <div class="search-row">
     <input class="search-inp" id="q" type="search" inputmode="search" autocomplete="off"
@@ -855,19 +781,15 @@
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 1.9 3 4.6 4.1 2.3.9 2.8.8 3.3.7.5-.1 1.6-.6 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3Z"/><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>
     <span id="footNumber">+20 127 684 0850</span>
   </a>
-  <div class="foot-row">
-    <a class="foot-link" href="admin.html">إدارة المتجر</a>
-  </div>
 </footer>
 
 <script type="module">
 /* ============================================================
    MOZA — صفحة المتجر
-   المنتجات بتتضاف من صفحة الإدارة (admin.html) وبتظهر هنا فورًا.
+   المنتجات بتيجي من قاعدة البيانات وبتظهر هنا فورًا.
    ============================================================ */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, addDoc, onSnapshot, query, orderBy, updateDoc, deleteDoc, serverTimestamp }
+import { getFirestore, collection, doc, addDoc, onSnapshot, query, orderBy, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -885,25 +807,12 @@ let selected = "all";
 
 const WA_DEFAULT = "201276840850";
 
-/* إيميل المالك — نفس القيمة اللي في admin.html وقواعد الحماية */
-const OWNER_EMAIL = "adhamwahid321@gmail.com";
-
-/* ?view=admin = تلميح من لوحة التحكم إننا فاتحين الموقع عشان نشوفه كأدمن.
-   مجرد تلميح: مش بيمنح أي صلاحية، والأدوات بتظهر لو الحساب اللي داخل
-   فعلاً مالك أو أدمن — زائر مش داخل عمره ما هيشوفها مهما كان اللينك. */
-const VIEW_ADMIN = new URLSearchParams(location.search).get("view") === "admin";
-
 /* مفتاح الأوردرات — الفيتشر جاهز بالكامل (الشيت + الكود + قواعد Firestore)،
    بس متوقف لحد ما نقرر نطلقه. رجّعه بـ true وهيرجع زي ما هو. */
 const ORDERS_ENABLED = false;
 
 const app  = initializeApp(firebaseConfig);
 const db   = getFirestore(app);
-const auth = getAuth(app);
-
-/* وضع الإدارة: بيتفعّل بس لو الجلسة المحفوظة على الجهاز بتاعة مالك أو أدمن.
-   الزائر العادي مش بيفتح جلسة ولا بيشوف أي حاجة زيادة. */
-let adminRole = null;   // 'owner' | 'admin' | null
 
 let WA_NUMBER = WA_DEFAULT;
 let products = [];
@@ -1230,55 +1139,6 @@ function buildCard(p, i){
     card.appendChild(ord);
   }
 
-  /* أزرار سريعة — للمالك/الأدمن بس */
-  if (adminRole){
-    const acts = document.createElement("div");
-    acts.className = "adm-actions";
-
-    const ed = document.createElement("a");
-    ed.className = "adm-btn";
-    ed.href = "admin.html?edit=" + encodeURIComponent(p.id);
-    ed.textContent = "تعديل";
-
-    const st = document.createElement("button");
-    st.type = "button";
-    st.className = "adm-btn";
-    st.textContent = p.soldOut ? "رجّعه متوفر" : "خلص";
-    st.addEventListener("click", async () => {
-      st.disabled = true;
-      try {
-        await updateDoc(doc(db, "products", p.id), { soldOut: !p.soldOut, updatedAt: serverTimestamp() });
-        toast(p.soldOut ? "رجع متوفر ✅" : "اتحفظ — المنتج بقى «خلص» واتشال من العرض");
-      } catch (e) {
-        console.error(e);
-        toast("مش قادر أعدّل دلوقتي — جرب تاني");
-        st.disabled = false;
-      }
-    });
-
-    const dl = document.createElement("button");
-    dl.type = "button";
-    dl.className = "adm-btn del";
-    dl.textContent = "مسح";
-    dl.addEventListener("click", async () => {
-      if (!confirm("تمسح «" + (name || "المنتج") + "»؟ مش هينفع ترجّعه.")) return;
-      dl.disabled = true;
-      try {
-        await deleteDoc(doc(db, "products", p.id));
-        toast("المنتج اتمسح");
-      } catch (e) {
-        console.error(e);
-        toast("مش قادر أمسح — جرب تاني");
-        dl.disabled = false;
-      }
-    });
-
-    acts.appendChild(ed);
-    acts.appendChild(st);
-    acts.appendChild(dl);
-    card.appendChild(acts);
-  }
-
   revealCard(card, i);
   return card;
 }
@@ -1418,50 +1278,6 @@ if (searchEl){
 }
 
 setLinks();
-
-/* ---------------- وضع الإدارة على الموقع ---------------- */
-let toastTimer = null;
-function toast(m){
-  const el = document.getElementById("sfToast");
-  if (!el) return;
-  el.textContent = m;
-  el.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
-}
-
-function paintAdminUI(){
-  const bar = document.getElementById("admBar");
-  const fab = document.getElementById("fabAdd");
-  const on = !!adminRole;
-  if (bar){
-    bar.hidden = !on;
-    bar.setAttribute("data-view", VIEW_ADMIN ? "admin" : "site");
-  }
-  if (fab) fab.hidden = !on;
-  if (on){
-    const r = document.getElementById("admRole");
-    if (r) r.textContent = adminRole === "owner" ? "مالك" : "أدمن";
-  }
-}
-
-async function resolveRole(user){
-  if (!user) return null;
-  if ((user.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase()) return "owner";
-  try {
-    const snap = await getDoc(doc(db, "users", user.uid));
-    return (snap.exists() && snap.data().role === "admin") ? "admin" : null;
-  } catch (e) {
-    console.warn("role check failed", e);
-    return null;
-  }
-}
-
-onAuthStateChanged(auth, async user => {
-  adminRole = await resolveRole(user);
-  paintAdminUI();
-  render();
-});
 
 /* ---------------- الوضع الليلي / النهاري ---------------- */
 (function(){
