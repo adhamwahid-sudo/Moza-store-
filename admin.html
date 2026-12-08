@@ -318,11 +318,13 @@
     .brand-sub{font-size:10.5px}
     .out{font-size:12px;padding:8px 12px;white-space:nowrap}
     main{padding:16px 14px 60px}
-    .box{padding:16px;border-radius:20px}
+    .box{padding:16px;border-radius:20px;margin-bottom:14px}
     .box h2{font-size:16px}
     .inp,textarea.inp,select.inp,input.inp{font-size:16px}
-    .tabs{width:100%;justify-content:flex-start}
-    .tab{padding:9px 14px}
+    /* التابات: كنترول واحد مقسّم 2×2 — مش أزرار بتلتف وتسيب فراغ */
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;padding:5px;
+      margin:0 0 12px;border-radius:18px;flex-wrap:nowrap}
+    .tab{width:100%;padding:10px 6px;font-size:12.5px;line-height:1.25;white-space:nowrap}
     .top-in{padding:9px 10px;gap:6px}
     .mono{width:28px;height:28px;font-size:13px}
     .brand-name{font-size:15px;letter-spacing:.16em}
