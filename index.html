@@ -675,6 +675,10 @@ const OWNER_EMAIL = "adhamwahid321@gmail.com";
    فعلاً مالك أو أدمن — زائر مش داخل عمره ما هيشوفها مهما كان اللينك. */
 const VIEW_ADMIN = new URLSearchParams(location.search).get("view") === "admin";
 
+/* مفتاح الأوردرات — الفيتشر جاهز بالكامل (الشيت + الكود + قواعد Firestore)،
+   بس متوقف لحد ما نقرر نطلقه. رجّعه بـ true وهيرجع زي ما هو. */
+const ORDERS_ENABLED = false;
+
 const app  = initializeApp(firebaseConfig);
 const db   = getFirestore(app);
 const auth = getAuth(app);
@@ -981,7 +985,7 @@ function buildCard(p, i){
   if (vars) card.appendChild(vars);
   card.appendChild(btn);
 
-  if (!p.soldOut){
+  if (ORDERS_ENABLED && !p.soldOut){
     const ord = document.createElement("button");
     ord.type = "button";
     ord.className = "order-2";
